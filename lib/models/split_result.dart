@@ -15,4 +15,13 @@ class SplitResult {
     return counts.reduce((a, b) => a > b ? a : b) -
         counts.reduce((a, b) => a < b ? a : b);
   }
+
+  int get strengthDifference {
+    if (teams.isEmpty) {
+      return 0;
+    }
+    final strengths = teams.map((team) => team.strength);
+    return strengths.reduce((a, b) => a > b ? a : b) -
+        strengths.reduce((a, b) => a < b ? a : b);
+  }
 }
