@@ -7,6 +7,9 @@ class SplitResult {
 
   final List<Team> teams;
 
+  SplitResult copyWith({List<Team>? teams}) =>
+      SplitResult(teams: teams == null ? this.teams : List.unmodifiable(teams));
+
   int get difference {
     if (teams.isEmpty) {
       return 0;

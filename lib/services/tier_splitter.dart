@@ -3,6 +3,7 @@ import 'dart:math';
 import '../models/player.dart';
 import '../models/split_result.dart';
 import '../models/team.dart';
+import '../models/team_color.dart';
 
 class TierSplitter {
   TierSplitter({Random? random, this.attempts = 500})
@@ -75,8 +76,14 @@ class TierSplitter {
         teamCount,
         (index) => Team(
           number: index + 1,
+          id: index + 1,
           players: List.unmodifiable(buckets[index]),
           strength: _sum(buckets[index], weights),
+          color: TeamColorData.defaultOrder[
+              index < TeamColorData.defaultOrder.length
+                  ? index
+                  : index % TeamColorData.defaultOrder.length],
+          name: 'Команда ${index + 1}',
         ),
         growable: false,
       ),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'screens/home_screen.dart';
+import 'l10n/app_localizations.dart';
 
 class DraftlyApp extends StatelessWidget {
   const DraftlyApp({super.key});
@@ -30,6 +32,13 @@ class DraftlyApp extends StatelessWidget {
         ),
       ),
       themeMode: ThemeMode.system,
+      supportedLocales: const [Locale('ru'), Locale('en')],
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       home: const HomeScreen(),
     );
   }

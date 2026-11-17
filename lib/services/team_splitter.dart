@@ -3,6 +3,7 @@ import 'dart:math';
 import '../models/player.dart';
 import '../models/split_result.dart';
 import '../models/team.dart';
+import '../models/team_color.dart';
 
 class TeamSplitter {
   TeamSplitter({Random? random}) : _random = random ?? Random();
@@ -42,7 +43,13 @@ class TeamSplitter {
         teamCount,
         (index) => Team(
           number: index + 1,
+          id: index + 1,
           players: List.unmodifiable(teams[index]),
+          color: TeamColorData.defaultOrder[
+              index < TeamColorData.defaultOrder.length
+                  ? index
+                  : index % TeamColorData.defaultOrder.length],
+          name: 'Команда ${index + 1}',
         ),
         growable: false,
       ),
