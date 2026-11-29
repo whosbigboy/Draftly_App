@@ -35,6 +35,86 @@
   "resting": "Отдыхает",
   "games": "Игры",
   "standings": "Таблица",
+  "rosters": "Составы",
+  "playersCount": "{count, plural, one{# игрок} few{# игрока} many{# игроков} other{# игрока}}",
+  "@playersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playerTier": "Тир {tier}",
+  "@playerTier": {
+    "placeholders": {
+      "tier": {
+        "type": "int"
+      }
+    }
+  },
+  "submit": "Подтвердить",
+  "saved": "Сохранено",
+  "savedSchedules": "Сохранённые расписания",
+  "moreOptions": "Дополнительные действия",
+  "savedSchedulesCount": "Сохранённые расписания ({count})",
+  "@savedSchedulesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noSavedSchedules": "Пока нет сохранённых расписаний",
+  "scheduleName": "Название расписания",
+  "defaultScheduleName": "Расписание {date}",
+  "@defaultScheduleName": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "nameRequired": "Введите название",
+  "nameTooLong": "Не более 40 символов",
+  "nameAlreadyExists": "Расписание с таким названием уже есть",
+  "scheduleSaved": "Расписание сохранено",
+  "scheduleSaveError": "Не удалось сохранить расписание",
+  "scheduleLimitReached": "Сохранено уже 50 расписаний. Удалите старое, чтобы добавить новое.",
+  "partialSchedulesLoad": "Не удалось загрузить часть расписаний",
+  "newerSchedulesVersion": "Есть расписания из более новой версии приложения. Они сохранены без изменений.",
+  "renameSchedule": "Переименовать",
+  "deleteSchedule": "Удалить",
+  "confirmDeleteScheduleTitle": "Удалить расписание?",
+  "confirmDeleteScheduleMessage": "Это действие нельзя отменить.",
+  "scheduleDeleted": "Расписание удалено",
+  "savedScheduleStats": "{teams} команд · {games} игр",
+  "@savedScheduleStats": {
+    "placeholders": {
+      "teams": {
+        "type": "int"
+      },
+      "games": {
+        "type": "int"
+      }
+    }
+  },
+  "playedProgress": "Сыграно {played} из {total}",
+  "@playedProgress": {
+    "placeholders": {
+      "played": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "saveScheduleQuestion": "Сохранить расписание?",
+  "dontSave": "Не сохранять",
+  "replaceSavedScheduleTitle": "Заменить сохранённое расписание?",
+  "replaceSavedScheduleMessage": "Сохранённое расписание и результаты будут заменены.",
+  "scheduleLoadError": "Не удалось загрузить расписания",
+  "retry": "Повторить",
   "resetResultsTitle": "Сбросить результаты?",
   "resetResultsMessage": "Результаты и таблица будут сброшены."
 }

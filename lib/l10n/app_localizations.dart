@@ -308,6 +308,198 @@ abstract class AppLocalizations {
   /// **'Standings'**
   String get standings;
 
+  /// No description provided for @rosters.
+  ///
+  /// In en, this message translates to:
+  /// **'Rosters'**
+  String get rosters;
+
+  /// No description provided for @playersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{# player} other{# players}}'**
+  String playersCount(int count);
+
+  /// No description provided for @playerTier.
+  ///
+  /// In en, this message translates to:
+  /// **'Tier {tier}'**
+  String playerTier(int tier);
+
+  /// No description provided for @submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get submit;
+
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get saved;
+
+  /// No description provided for @savedSchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved schedules'**
+  String get savedSchedules;
+
+  /// No description provided for @moreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get moreOptions;
+
+  /// No description provided for @savedSchedulesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved schedules ({count})'**
+  String savedSchedulesCount(int count);
+
+  /// No description provided for @noSavedSchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved schedules yet'**
+  String get noSavedSchedules;
+
+  /// No description provided for @scheduleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule name'**
+  String get scheduleName;
+
+  /// No description provided for @defaultScheduleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule {date}'**
+  String defaultScheduleName(String date);
+
+  /// No description provided for @nameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get nameRequired;
+
+  /// No description provided for @nameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 40 characters or fewer'**
+  String get nameTooLong;
+
+  /// No description provided for @nameAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'A schedule with this name already exists'**
+  String get nameAlreadyExists;
+
+  /// No description provided for @scheduleSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule saved'**
+  String get scheduleSaved;
+
+  /// No description provided for @scheduleSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save schedule'**
+  String get scheduleSaveError;
+
+  /// No description provided for @scheduleLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'You have 50 saved schedules. Delete an older one to add another.'**
+  String get scheduleLimitReached;
+
+  /// No description provided for @partialSchedulesLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Some schedules could not be loaded'**
+  String get partialSchedulesLoad;
+
+  /// No description provided for @newerSchedulesVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Some schedules are from a newer app version and were kept unchanged.'**
+  String get newerSchedulesVersion;
+
+  /// No description provided for @renameSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get renameSchedule;
+
+  /// No description provided for @deleteSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteSchedule;
+
+  /// No description provided for @confirmDeleteScheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete schedule?'**
+  String get confirmDeleteScheduleTitle;
+
+  /// No description provided for @confirmDeleteScheduleMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This action cannot be undone.'**
+  String get confirmDeleteScheduleMessage;
+
+  /// No description provided for @scheduleDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule deleted'**
+  String get scheduleDeleted;
+
+  /// No description provided for @savedScheduleStats.
+  ///
+  /// In en, this message translates to:
+  /// **'{teams} teams · {games} games'**
+  String savedScheduleStats(int teams, int games);
+
+  /// No description provided for @playedProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Played {played} of {total}'**
+  String playedProgress(int played, int total);
+
+  /// No description provided for @saveScheduleQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this schedule?'**
+  String get saveScheduleQuestion;
+
+  /// No description provided for @dontSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t save'**
+  String get dontSave;
+
+  /// No description provided for @replaceSavedScheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace saved schedule?'**
+  String get replaceSavedScheduleTitle;
+
+  /// No description provided for @replaceSavedScheduleMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved schedule and its results will be replaced.'**
+  String get replaceSavedScheduleMessage;
+
+  /// No description provided for @scheduleLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load schedules'**
+  String get scheduleLoadError;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
   /// No description provided for @resetResultsTitle.
   ///
   /// In en, this message translates to:
