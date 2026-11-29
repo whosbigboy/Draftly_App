@@ -114,6 +114,125 @@ class AppLocalizationsRu extends AppLocalizations {
   String get standings => 'Таблица';
 
   @override
+  String get rosters => 'Составы';
+
+  @override
+  String playersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# игрока',
+      many: '# игроков',
+      few: '# игрока',
+      one: '# игрок',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String playerTier(int tier) {
+    return 'Тир $tier';
+  }
+
+  @override
+  String get submit => 'Подтвердить';
+
+  @override
+  String get saved => 'Сохранено';
+
+  @override
+  String get savedSchedules => 'Сохранённые расписания';
+
+  @override
+  String get moreOptions => 'Дополнительные действия';
+
+  @override
+  String savedSchedulesCount(int count) {
+    return 'Сохранённые расписания ($count)';
+  }
+
+  @override
+  String get noSavedSchedules => 'Пока нет сохранённых расписаний';
+
+  @override
+  String get scheduleName => 'Название расписания';
+
+  @override
+  String defaultScheduleName(String date) {
+    return 'Расписание $date';
+  }
+
+  @override
+  String get nameRequired => 'Введите название';
+
+  @override
+  String get nameTooLong => 'Не более 40 символов';
+
+  @override
+  String get nameAlreadyExists => 'Расписание с таким названием уже есть';
+
+  @override
+  String get scheduleSaved => 'Расписание сохранено';
+
+  @override
+  String get scheduleSaveError => 'Не удалось сохранить расписание';
+
+  @override
+  String get scheduleLimitReached =>
+      'Сохранено уже 50 расписаний. Удалите старое, чтобы добавить новое.';
+
+  @override
+  String get partialSchedulesLoad => 'Не удалось загрузить часть расписаний';
+
+  @override
+  String get newerSchedulesVersion =>
+      'Есть расписания из более новой версии приложения. Они сохранены без изменений.';
+
+  @override
+  String get renameSchedule => 'Переименовать';
+
+  @override
+  String get deleteSchedule => 'Удалить';
+
+  @override
+  String get confirmDeleteScheduleTitle => 'Удалить расписание?';
+
+  @override
+  String get confirmDeleteScheduleMessage => 'Это действие нельзя отменить.';
+
+  @override
+  String get scheduleDeleted => 'Расписание удалено';
+
+  @override
+  String savedScheduleStats(int teams, int games) {
+    return '$teams команд · $games игр';
+  }
+
+  @override
+  String playedProgress(int played, int total) {
+    return 'Сыграно $played из $total';
+  }
+
+  @override
+  String get saveScheduleQuestion => 'Сохранить расписание?';
+
+  @override
+  String get dontSave => 'Не сохранять';
+
+  @override
+  String get replaceSavedScheduleTitle => 'Заменить сохранённое расписание?';
+
+  @override
+  String get replaceSavedScheduleMessage =>
+      'Сохранённое расписание и результаты будут заменены.';
+
+  @override
+  String get scheduleLoadError => 'Не удалось загрузить расписания';
+
+  @override
+  String get retry => 'Повторить';
+
+  @override
   String get resetResultsTitle => 'Сбросить результаты?';
 
   @override

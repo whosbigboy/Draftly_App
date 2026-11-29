@@ -35,6 +35,86 @@
   "resting": "Resting",
   "games": "Games",
   "standings": "Standings",
+  "rosters": "Rosters",
+  "playersCount": "{count, plural, one{# player} other{# players}}",
+  "@playersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playerTier": "Tier {tier}",
+  "@playerTier": {
+    "placeholders": {
+      "tier": {
+        "type": "int"
+      }
+    }
+  },
+  "submit": "Submit",
+  "saved": "Saved",
+  "savedSchedules": "Saved schedules",
+  "moreOptions": "More actions",
+  "savedSchedulesCount": "Saved schedules ({count})",
+  "@savedSchedulesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noSavedSchedules": "No saved schedules yet",
+  "scheduleName": "Schedule name",
+  "defaultScheduleName": "Schedule {date}",
+  "@defaultScheduleName": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "nameRequired": "Enter a name",
+  "nameTooLong": "Use 40 characters or fewer",
+  "nameAlreadyExists": "A schedule with this name already exists",
+  "scheduleSaved": "Schedule saved",
+  "scheduleSaveError": "Could not save schedule",
+  "scheduleLimitReached": "You have 50 saved schedules. Delete an older one to add another.",
+  "partialSchedulesLoad": "Some schedules could not be loaded",
+  "newerSchedulesVersion": "Some schedules are from a newer app version and were kept unchanged.",
+  "renameSchedule": "Rename",
+  "deleteSchedule": "Delete",
+  "confirmDeleteScheduleTitle": "Delete schedule?",
+  "confirmDeleteScheduleMessage": "This action cannot be undone.",
+  "scheduleDeleted": "Schedule deleted",
+  "savedScheduleStats": "{teams} teams · {games} games",
+  "@savedScheduleStats": {
+    "placeholders": {
+      "teams": {
+        "type": "int"
+      },
+      "games": {
+        "type": "int"
+      }
+    }
+  },
+  "playedProgress": "Played {played} of {total}",
+  "@playedProgress": {
+    "placeholders": {
+      "played": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "saveScheduleQuestion": "Save this schedule?",
+  "dontSave": "Don't save",
+  "replaceSavedScheduleTitle": "Replace saved schedule?",
+  "replaceSavedScheduleMessage": "The saved schedule and its results will be replaced.",
+  "scheduleLoadError": "Could not load schedules",
+  "retry": "Retry",
   "resetResultsTitle": "Reset results?",
   "resetResultsMessage": "Results and the standings table will be reset."
 }

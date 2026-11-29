@@ -1,0 +1,97 @@
+import 'dart:convert';
+
+import 'package:draftly_app/models/match.dart';
+import 'package:draftly_app/models/player.dart';
+import 'package:draftly_app/models/saved_schedule.dart';
+import 'package:draftly_app/models/schedule_settings.dart';
+import 'package:draftly_app/models/team.dart';
+import 'package:draftly_app/models/team_color.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test(
+    'round-trips saved schedule data without losing roster or match data',
+    () {
+      final original = _schedule();
+
+      final decoded = SavedSchedule.fromJson(
+        jsonDecode(jsonEncode(original.toJson())) as Map<String, Object?>,
+      );
+
+      expect(decoded.id, original.id);
+      expect(decoded.name, original.name);
+      expect(decoded.createdAt, original.createdAt);
+      expect(decoded.updatedAt, original.updatedAt);
+      expect(decoded.settings.rounds, 3);
+      expect(decoded.settings.fieldCount, 2);
+      expect(decoded.teams.map((team) => team.id), [10, 20]);
+      expect(decoded.teams.first.color.id, 'green');
+      expect(decoded.teams.first.players.first.name, 'A');
+      expect(decoded.teams.first.players.first.tier, 3);
+      expect(decoded.matches.map((entry) => entry.fieldNumber), [1, 2]);
+      expect(decoded.matches.first.match.scoreA, 4);
+      expect(decoded.matches.first.match.scoreB, 2);
+      expect(decoded.matches.last.match.scoreA, isNull);
+      expect(decoded.matches.last.match.scoreB, isNull);
+
+      final schedule = decoded.toSchedule();
+      expect(schedule.slots.first.matches.length, 2);
+      expect(schedule.slots.first.matches.last.teamA, 20);
+    },
+  );
+
+  test('migrates records without a schemaVersion as version zero', () {
+    final json = _schedule().toJson()..remove('schemaVersion');
+
+    final decoded = SavedSchedule.fromJson(json);
+
+    expect(decoded.schemaVersion, SavedSchedule.currentSchemaVersion);
+  });
+}
+
+SavedSchedule _schedule({
+  String id = 'schedule-1',
+  String name = 'Friendly',
+  DateTime? createdAt,
+  DateTime? updatedAt,
+}) {
+  final created = createdAt ?? DateTime.utc(2026, 11, 28, 18, 30);
+  return SavedSchedule(
+    id: id,
+    name: name,
+    createdAt: created,
+    updatedAt: updatedAt ?? created,
+    settings: const ScheduleSettings(rounds: 3, fieldCount: 2),
+    teams: const [
+      Team(
+        id: 10,
+        number: 1,
+        name: 'North',
+        color: TeamColor.green,
+        players: [
+          Player(name: 'A', tier: 3),
+          Player(name: 'B'),
+        ],
+      ),
+      Team(
+        id: 20,
+        number: 2,
+        name: 'South',
+        color: TeamColor.purple,
+        players: [Player(name: 'C', tier: 1)],
+      ),
+    ],
+    matches: const [
+      SavedMatch(
+        slotNumber: 1,
+        fieldNumber: 1,
+        match: Match(id: 5, teamA: 10, teamB: 20, scoreA: 4, scoreB: 2),
+      ),
+      SavedMatch(
+        slotNumber: 1,
+        fieldNumber: 2,
+        match: Match(id: 6, teamA: 20, teamB: 10),
+      ),
+    ],
+  );
+}
