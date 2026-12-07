@@ -28,9 +28,23 @@ void main() {
       expect(decoded.teams.first.color.id, 'green');
       expect(decoded.teams.first.players.first.name, 'A');
       expect(decoded.teams.first.players.first.tier, 3);
+      expect(
+        decoded.teams.first.players.first.id,
+        original.teams.first.playerIdAt(0),
+      );
       expect(decoded.matches.map((entry) => entry.fieldNumber), [1, 2]);
       expect(decoded.matches.first.match.scoreA, 4);
       expect(decoded.matches.first.match.scoreB, 2);
+      expect(decoded.matches.first.match.goals, hasLength(2));
+      expect(
+        decoded.matches.first.match.goals.first.scorerPlayerId,
+        'player-a',
+      );
+      expect(
+        decoded.matches.first.match.goals.first.assistantPlayerId,
+        'player-b',
+      );
+      expect(decoded.matches.first.match.goals.last.isOwnGoal, isTrue);
       expect(decoded.matches.last.match.scoreA, isNull);
       expect(decoded.matches.last.match.scoreB, isNull);
 
@@ -46,6 +60,19 @@ void main() {
     final decoded = SavedSchedule.fromJson(json);
 
     expect(decoded.schemaVersion, SavedSchedule.currentSchemaVersion);
+  });
+
+  test('loads legacy match JSON with no goal events', () {
+    final json = _schedule().toJson();
+    final matches = json['matches'] as List<Map<String, Object?>>;
+    final match = matches.first['match'] as Map<String, Object?>;
+    match.remove('goals');
+
+    final decoded = SavedSchedule.fromJson(json);
+
+    expect(decoded.matches.first.match.scoreA, 4);
+    expect(decoded.matches.first.match.scoreB, 2);
+    expect(decoded.matches.first.match.goals, isEmpty);
   });
 }
 
@@ -85,7 +112,21 @@ SavedSchedule _schedule({
       SavedMatch(
         slotNumber: 1,
         fieldNumber: 1,
-        match: Match(id: 5, teamA: 10, teamB: 20, scoreA: 4, scoreB: 2),
+        match: Match(
+          id: 5,
+          teamA: 10,
+          teamB: 20,
+          scoreA: 4,
+          scoreB: 2,
+          goals: [
+            MatchGoal(
+              teamId: 10,
+              scorerPlayerId: 'player-a',
+              assistantPlayerId: 'player-b',
+            ),
+            MatchGoal(teamId: 20, isOwnGoal: true),
+          ],
+        ),
       ),
       SavedMatch(
         slotNumber: 1,

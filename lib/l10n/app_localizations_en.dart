@@ -133,6 +133,56 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get player => 'Player';
+
+  @override
+  String get goals => 'Goals';
+
+  @override
+  String get assists => 'Assists';
+
+  @override
+  String get gamesPlayed => 'GP';
+
+  @override
+  String get topScorers => 'Top 5 scorers';
+
+  @override
+  String get topAssisters => 'Top 5 assisters';
+
+  @override
+  String get noPlayerStatistics => 'No player statistics yet';
+
+  @override
+  String get goalsAndAssists => 'Goals and assists';
+
+  @override
+  String get whoScored => 'Scorer';
+
+  @override
+  String get whoAssisted => 'Assisted by';
+
+  @override
+  String get choosePlayer => 'Choose a player';
+
+  @override
+  String get noAssistant => 'No assist';
+
+  @override
+  String get ownGoal => 'Own goal';
+
+  @override
+  String get ownGoalShort => 'OG';
+
+  @override
+  String get assistAbbreviation => 'ast.';
+
+  @override
+  String goalNumber(int number) {
+    return 'Goal $number';
+  }
+
+  @override
   String get submit => 'Submit';
 
   @override

@@ -10,6 +10,7 @@ import 'package:draftly_app/models/team_color.dart';
 import 'package:draftly_app/screens/saved_schedules/saved_schedules_screen.dart';
 import 'package:draftly_app/screens/schedule_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -71,6 +72,121 @@ void main() {
     final match = savedMatch['match'] as Map;
     expect(match['scoreA'], 3);
     expect(match['scoreB'], 1);
+  });
+
+  testWidgets('score fields retain focus through typing and deletion', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(_newSchedule()));
+    await tester.pumpAndSettle();
+    final scoreA = find.descendant(
+      of: find.byKey(const ValueKey('score_1_a')),
+      matching: find.byType(TextField),
+    );
+
+    await tester.enterText(scoreA, '12');
+    await tester.pump();
+    var field = tester.widget<TextField>(scoreA);
+    final focusNode = field.focusNode!;
+    final controller = field.controller!;
+    expect(focusNode.hasFocus, isTrue);
+    expect(controller.text, '12');
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+    await tester.pump();
+    field = tester.widget<TextField>(scoreA);
+    expect(identical(field.focusNode, focusNode), isTrue);
+    expect(identical(field.controller, controller), isTrue);
+    expect(focusNode.hasFocus, isTrue);
+    expect(controller.text, '1');
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+    await tester.pump();
+    expect(focusNode.hasFocus, isTrue);
+    expect(controller.text, isEmpty);
+
+    await tester.enterText(scoreA, '0');
+    await tester.pump();
+    field = tester.widget<TextField>(scoreA);
+    expect(identical(field.focusNode, focusNode), isTrue);
+    expect(field.controller!.text, '0');
+
+    final scoreB = find.descendant(
+      of: find.byKey(const ValueKey('score_1_b')),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(scoreB, '99');
+    await tester.pump();
+    final secondFocusNode = tester.widget<TextField>(scoreB).focusNode!;
+    expect(secondFocusNode.hasFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+    await tester.pump();
+    expect(
+      identical(tester.widget<TextField>(scoreB).focusNode, secondFocusNode),
+      isTrue,
+    );
+    expect(secondFocusNode.hasFocus, isTrue);
+    expect(tester.widget<TextField>(scoreB).controller!.text, '9');
+    await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+    await tester.pump();
+    expect(secondFocusNode.hasFocus, isTrue);
+    expect(tester.widget<TextField>(scoreB).controller!.text, isEmpty);
+  });
+
+  testWidgets('goal scorer and assistant feed the player stats tables', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(_app(_goalSchedule()));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey('score_1_a')),
+        matching: find.byType(TextField),
+      ),
+      '1',
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey('score_1_b')),
+        matching: find.byType(TextField),
+      ),
+      '0',
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Голы и ассисты'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scorer_1_1_0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('A Player').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('assistant_1_1_0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('C Player').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('A Player (асс. C Player)'), findsOneWidget);
+    await tester.tap(find.text('Подтвердить'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Сохранить'));
+    await tester.pumpAndSettle();
+    final savedMatch = (await _storedSchedules()).single['matches'] as List;
+    final savedMatchData = (savedMatch.single as Map)['match'] as Map;
+    final savedGoals = savedMatchData['goals'] as List;
+    expect((savedGoals.single as Map)['scorerPlayerId'], isNotNull);
+    expect((savedGoals.single as Map)['assistantPlayerId'], isNotNull);
+
+    await tester.tap(find.text('Таблица'));
+    await tester.pumpAndSettle();
+    expect(find.text('Топ-5 бомбардиров'), findsOneWidget);
+    expect(find.text('Топ-5 ассистентов'), findsOneWidget);
+    expect(find.text('A Player'), findsWidgets);
+    expect(find.text('C Player'), findsWidgets);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('opening a saved schedule restores its roster and score', (
@@ -264,6 +380,34 @@ ScheduleScreen _newSchedule() {
         name: 'Red',
         color: TeamColor.red,
         players: [Player(name: 'B Player', tier: 2)],
+      ),
+    ],
+    initialSettings: ScheduleSettings(),
+  );
+}
+
+ScheduleScreen _goalSchedule() {
+  return const ScheduleScreen(
+    teams: [
+      Team(
+        id: 1,
+        number: 1,
+        name: 'Blue',
+        color: TeamColor.blue,
+        players: [
+          Player(name: 'A Player', tier: 3),
+          Player(name: 'C Player', tier: 2),
+        ],
+      ),
+      Team(
+        id: 2,
+        number: 2,
+        name: 'Red',
+        color: TeamColor.red,
+        players: [
+          Player(name: 'B Player', tier: 2),
+          Player(name: 'D Player', tier: 1),
+        ],
       ),
     ],
     initialSettings: ScheduleSettings(),

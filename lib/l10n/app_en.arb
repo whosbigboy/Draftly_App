@@ -52,6 +52,29 @@
       }
     }
   },
+  "player": "Player",
+  "goals": "Goals",
+  "assists": "Assists",
+  "gamesPlayed": "GP",
+  "topScorers": "Top 5 scorers",
+  "topAssisters": "Top 5 assisters",
+  "noPlayerStatistics": "No player statistics yet",
+  "goalsAndAssists": "Goals and assists",
+  "whoScored": "Scorer",
+  "whoAssisted": "Assisted by",
+  "choosePlayer": "Choose a player",
+  "noAssistant": "No assist",
+  "ownGoal": "Own goal",
+  "ownGoalShort": "OG",
+  "assistAbbreviation": "ast.",
+  "goalNumber": "Goal {number}",
+  "@goalNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "submit": "Submit",
   "saved": "Saved",
   "savedSchedules": "Saved schedules",

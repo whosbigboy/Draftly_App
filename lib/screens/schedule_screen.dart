@@ -15,11 +15,16 @@ import '../models/team.dart';
 import '../models/team_color.dart';
 import '../services/saved_schedule_repository.dart';
 import '../services/schedule_generator.dart';
+import '../services/player_statistics_calculator.dart';
 import '../services/standings_calculator.dart';
 import '../state/match_scores_provider.dart';
 import '../state/saved_schedules_provider.dart';
 import '../widgets/save_schedule_dialog.dart';
 import '../widgets/team_roster_card.dart';
+
+const _ownGoalValue = '__own_goal__';
+const _noScorerValue = '__no_scorer__';
+const _noAssistantValue = '__no_assistant__';
 
 class ScheduleScreen extends ConsumerStatefulWidget {
   const ScheduleScreen({
@@ -73,9 +78,10 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
       if (savedSchedule != null) {
         for (final savedMatch in savedSchedule.matches) {
           final match = savedMatch.match;
-          if (match.scoreA != null || match.scoreB != null) {
-            scoreNotifier.setScoreA(match.id, match.scoreA);
-            scoreNotifier.setScoreB(match.id, match.scoreB);
+          if (match.scoreA != null ||
+              match.scoreB != null ||
+              match.goals.isNotEmpty) {
+            scoreNotifier.restoreMatch(match);
           }
         }
       }
@@ -157,6 +163,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
     return match.copyWith(
       scoreA: score?.scoreA,
       scoreB: score?.scoreB,
+      goals: score?.goals ?? match.goals,
       clearScoreA: score != null && score.scoreA == null,
       clearScoreB: score != null && score.scoreB == null,
     );
@@ -341,12 +348,16 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
 
   void _setScoreA(Match match, String value) {
     final score = value.isEmpty ? null : int.tryParse(value)?.clamp(0, 99);
-    ref.read(matchScoresProvider.notifier).setScoreA(match.id, score);
+    ref
+        .read(matchScoresProvider.notifier)
+        .setScoreA(match.id, score, teamId: match.teamA);
   }
 
   void _setScoreB(Match match, String value) {
     final score = value.isEmpty ? null : int.tryParse(value)?.clamp(0, 99);
-    ref.read(matchScoresProvider.notifier).setScoreB(match.id, score);
+    ref
+        .read(matchScoresProvider.notifier)
+        .setScoreB(match.id, score, teamId: match.teamB);
   }
 
   String _matchText() {
@@ -461,25 +472,260 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
   Widget _scoreField(Match match, {required bool isTeamA}) {
     final scores = ref.watch(matchScoresProvider);
     final score = scores[match.id];
-    final controller = TextEditingController(
-      text: isTeamA
-          ? score?.scoreA?.toString() ?? ''
-          : score?.scoreB?.toString() ?? '',
+    return _ScoreField(
+      key: ValueKey('score_${match.id}_${isTeamA ? 'a' : 'b'}'),
+      value: isTeamA ? score?.scoreA : score?.scoreB,
+      onChanged: (value) {
+        if (isTeamA) {
+          _setScoreA(match, value);
+        } else {
+          _setScoreB(match, value);
+        }
+      },
     );
-    return SizedBox(
-      width: 46,
-      child: TextField(
-        key: ValueKey('score_${match.id}_${isTeamA ? 'a' : 'b'}'),
-        controller: controller,
-        keyboardType: TextInputType.number,
-        textAlign: TextAlign.center,
-        inputFormatters: [
-          FilteringTextInputFormatter.digitsOnly,
-          LengthLimitingTextInputFormatter(2),
+  }
+
+  Widget _goalEditor(Match match, Team team, AppLocalizations l10n) {
+    final teamId = team.id ?? team.number;
+    final goals = match.goals.where((goal) => goal.teamId == teamId).toList();
+    if (goals.isEmpty) return const SizedBox.shrink();
+    final players = [
+      for (var index = 0; index < team.players.length; index++)
+        (id: team.playerIdAt(index), name: team.players[index].name),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var index = 0; index < goals.length; index++)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${l10n.goalNumber(index + 1)} · ${l10n.whoScored}',
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
+                DropdownButtonFormField<String>(
+                  key: ValueKey('scorer_${match.id}_${team.id}_$index'),
+                  initialValue: goals[index].isOwnGoal
+                      ? _ownGoalValue
+                      : goals[index].scorerPlayerId,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    isDense: true,
+                    hintText: l10n.choosePlayer,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
+                  ),
+                  items: [
+                    DropdownMenuItem(
+                      value: _noScorerValue,
+                      child: Text(l10n.choosePlayer),
+                    ),
+                    for (final player in players)
+                      DropdownMenuItem(
+                        value: player.id,
+                        child: Text(
+                          player.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    DropdownMenuItem(
+                      value: _ownGoalValue,
+                      child: Text(l10n.ownGoal),
+                    ),
+                  ],
+                  onTap: () => FocusScope.of(context).unfocus(),
+                  onChanged: (value) {
+                    final updated = goals[index];
+                    _updateGoal(
+                      match,
+                      team,
+                      index,
+                      updated.copyWith(
+                        scorerPlayerId:
+                            value == null ||
+                                value == _ownGoalValue ||
+                                value == _noScorerValue
+                            ? null
+                            : value,
+                        clearScorer:
+                            value == null ||
+                            value == _ownGoalValue ||
+                            value == _noScorerValue,
+                        assistantPlayerId: null,
+                        clearAssistant: true,
+                        isOwnGoal: value == _ownGoalValue,
+                      ),
+                    );
+                  },
+                ),
+                if (!goals[index].isOwnGoal)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: DropdownButtonFormField<String>(
+                      key: ValueKey('assistant_${match.id}_${team.id}_$index'),
+                      initialValue:
+                          goals[index].assistantPlayerId ?? _noAssistantValue,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        isDense: true,
+                        labelText: l10n.whoAssisted,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
+                      ),
+                      items: [
+                        DropdownMenuItem(
+                          value: _noAssistantValue,
+                          child: Text(l10n.noAssistant),
+                        ),
+                        for (final player in players)
+                          if (player.id != goals[index].scorerPlayerId)
+                            DropdownMenuItem(
+                              value: player.id,
+                              child: Text(
+                                player.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                      ],
+                      onTap: () => FocusScope.of(context).unfocus(),
+                      onChanged: (value) => _updateGoal(
+                        match,
+                        team,
+                        index,
+                        goals[index].copyWith(
+                          assistantPlayerId: value == _noAssistantValue
+                              ? null
+                              : value,
+                          clearAssistant: value == _noAssistantValue,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  void _updateGoal(
+    Match match,
+    Team team,
+    int teamGoalIndex,
+    MatchGoal updatedGoal,
+  ) {
+    final score = ref.read(matchScoresProvider)[match.id];
+    if (score == null) return;
+    final teamId = team.id ?? team.number;
+    final updatedGoals = List<MatchGoal>.of(score.goals);
+    var seen = 0;
+    for (var index = 0; index < score.goals.length; index++) {
+      if (score.goals[index].teamId != teamId) continue;
+      if (seen++ == teamGoalIndex) {
+        updatedGoals[index] = updatedGoal;
+        break;
+      }
+    }
+    ref.read(matchScoresProvider.notifier).setGoals(match.id, updatedGoals);
+  }
+
+  String _goalSummary(Match match, Team team, AppLocalizations l10n) {
+    final parts = <String>[];
+    final teamId = team.id ?? team.number;
+    for (final goal in match.goals.where((goal) => goal.teamId == teamId)) {
+      if (goal.isOwnGoal) {
+        parts.add(l10n.ownGoalShort);
+        continue;
+      }
+      final scorer = _playerName(team, goal.scorerPlayerId);
+      if (scorer == null) continue;
+      final assistant = _playerName(team, goal.assistantPlayerId);
+      parts.add(
+        assistant == null
+            ? scorer
+            : '$scorer (${l10n.assistAbbreviation} $assistant)',
+      );
+    }
+    return parts.join(', ');
+  }
+
+  String? _playerName(Team team, String? playerId) {
+    if (playerId == null) return null;
+    for (var index = 0; index < team.players.length; index++) {
+      if (team.playerIdAt(index) == playerId) return team.players[index].name;
+    }
+    return null;
+  }
+
+  Widget _goalSummaries(
+    Match match,
+    Team teamA,
+    Team teamB,
+    AppLocalizations l10n,
+  ) {
+    final summaryA = _goalSummary(match, teamA, l10n);
+    final summaryB = _goalSummary(match, teamB, l10n);
+    if (summaryA.isEmpty && summaryB.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Text(
+              summaryA,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              summaryB,
+              textAlign: TextAlign.end,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
         ],
-        onChanged: (value) =>
-            isTeamA ? _setScoreA(match, value) : _setScoreB(match, value),
       ),
+    );
+  }
+
+  Widget _goalManagement(
+    Match match,
+    Team teamA,
+    Team teamB,
+    AppLocalizations l10n,
+  ) {
+    if (match.goals.isEmpty) return const SizedBox.shrink();
+    return ExpansionTile(
+      tilePadding: EdgeInsets.zero,
+      childrenPadding: EdgeInsets.zero,
+      dense: true,
+      title: Text(
+        l10n.goalsAndAssists,
+        style: Theme.of(context).textTheme.labelLarge,
+      ),
+      children: [
+        _goalEditor(match, teamA, l10n),
+        _goalEditor(match, teamB, l10n),
+      ],
     );
   }
 
@@ -551,6 +797,8 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
                       _teamBadge(teamB),
                     ],
                   ),
+                  _goalSummaries(match, teamA, teamB, l10n),
+                  _goalManagement(match, teamA, teamB, l10n),
                   if (match.isFinished)
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
@@ -602,6 +850,10 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
     );
     final hasResults = matches.any((match) => match.isFinished);
     final locale = Localizations.localeOf(context).languageCode;
+    final playerStats = const PlayerStatisticsCalculator().calculate(
+      teams: _teams,
+      matches: matches,
+    );
     return ListView(
       padding: const EdgeInsets.all(12),
       children: [
@@ -715,6 +967,158 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
             },
           ),
         ),
+        const SizedBox(height: 12),
+        _playerStatsTable(
+          title: l10n.topScorers,
+          rows: playerStats.topScorers,
+          teamsColumnTitle: l10n.team,
+          metricColumnTitle: l10n.goals,
+          metric: (row) => row.goals,
+          l10n: l10n,
+        ),
+        const SizedBox(height: 8),
+        _playerStatsTable(
+          title: l10n.topAssisters,
+          rows: playerStats.topAssisters,
+          teamsColumnTitle: l10n.team,
+          metricColumnTitle: l10n.assists,
+          metric: (row) => row.assists,
+          l10n: l10n,
+        ),
+      ],
+    );
+  }
+
+  Widget _playerStatsTable({
+    required String title,
+    required List<PlayerStatisticsRow> rows,
+    required String teamsColumnTitle,
+    required String metricColumnTitle,
+    required int Function(PlayerStatisticsRow) metric,
+    required AppLocalizations l10n,
+  }) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            if (rows.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Text(
+                  l10n.noPlayerStatistics,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              )
+            else
+              Table(
+                columnWidths: const {
+                  0: FixedColumnWidth(24),
+                  1: FlexColumnWidth(2.2),
+                  2: FlexColumnWidth(1.7),
+                  3: FixedColumnWidth(38),
+                  4: FixedColumnWidth(36),
+                },
+                defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                children: [
+                  TableRow(
+                    children: [
+                      Text('#', style: Theme.of(context).textTheme.labelSmall),
+                      _statsHeader(l10n.player),
+                      _statsHeader(teamsColumnTitle),
+                      _statsHeader(l10n.gamesPlayed, center: true),
+                      _statsHeader(metricColumnTitle, center: true),
+                    ],
+                  ),
+                  for (var index = 0; index < rows.length; index++)
+                    _playerStatsRow(
+                      place: index + 1,
+                      row: rows[index],
+                      metricValue: metric(rows[index]),
+                    ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _statsHeader(String label, {bool center = false}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        textAlign: center ? TextAlign.center : TextAlign.start,
+        style: Theme.of(context).textTheme.labelSmall,
+      ),
+    );
+  }
+
+  TableRow _playerStatsRow({
+    required int place,
+    required PlayerStatisticsRow row,
+    required int metricValue,
+  }) {
+    final team = _team(row.teamId);
+    return TableRow(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Text('$place'),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Text(
+            row.playerName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Row(
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                margin: const EdgeInsets.only(right: 4),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: team.color.isMulticolor
+                      ? null
+                      : Color(team.color.argb),
+                  gradient: team.color.isMulticolor
+                      ? const LinearGradient(
+                          colors: [
+                            Colors.red,
+                            Colors.yellow,
+                            Colors.green,
+                            Colors.blue,
+                          ],
+                        )
+                      : null,
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  team.name ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Text('${row.played}', textAlign: TextAlign.center),
+        Text('$metricValue', textAlign: TextAlign.center),
       ],
     );
   }
@@ -804,3 +1208,74 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
 }
 
 enum _ExitAction { save, discard, cancel }
+
+class _ScoreField extends StatefulWidget {
+  const _ScoreField({super.key, required this.value, required this.onChanged});
+
+  final int? value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<_ScoreField> createState() => _ScoreFieldState();
+}
+
+class _ScoreFieldState extends State<_ScoreField> {
+  late final TextEditingController _controller;
+  late final FocusNode _focusNode;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: _textFor(widget.value));
+    _focusNode = FocusNode()..addListener(_handleFocusChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant _ScoreField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.value != oldWidget.value) _syncExternalValue();
+  }
+
+  @override
+  void dispose() {
+    _focusNode
+      ..removeListener(_handleFocusChanged)
+      ..dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  String _textFor(int? value) => value?.toString() ?? '';
+
+  void _handleFocusChanged() {
+    if (!_focusNode.hasFocus) _syncExternalValue();
+  }
+
+  void _syncExternalValue() {
+    if (_focusNode.hasFocus) return;
+    final text = _textFor(widget.value);
+    if (_controller.text == text) return;
+    _controller.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 46,
+      child: TextField(
+        controller: _controller,
+        focusNode: _focusNode,
+        keyboardType: TextInputType.number,
+        textAlign: TextAlign.center,
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          LengthLimitingTextInputFormatter(2),
+        ],
+        onChanged: widget.onChanged,
+      ),
+    );
+  }
+}

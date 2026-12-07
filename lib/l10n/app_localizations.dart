@@ -326,6 +326,102 @@ abstract class AppLocalizations {
   /// **'Tier {tier}'**
   String playerTier(int tier);
 
+  /// No description provided for @player.
+  ///
+  /// In en, this message translates to:
+  /// **'Player'**
+  String get player;
+
+  /// No description provided for @goals.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get goals;
+
+  /// No description provided for @assists.
+  ///
+  /// In en, this message translates to:
+  /// **'Assists'**
+  String get assists;
+
+  /// No description provided for @gamesPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'GP'**
+  String get gamesPlayed;
+
+  /// No description provided for @topScorers.
+  ///
+  /// In en, this message translates to:
+  /// **'Top 5 scorers'**
+  String get topScorers;
+
+  /// No description provided for @topAssisters.
+  ///
+  /// In en, this message translates to:
+  /// **'Top 5 assisters'**
+  String get topAssisters;
+
+  /// No description provided for @noPlayerStatistics.
+  ///
+  /// In en, this message translates to:
+  /// **'No player statistics yet'**
+  String get noPlayerStatistics;
+
+  /// No description provided for @goalsAndAssists.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals and assists'**
+  String get goalsAndAssists;
+
+  /// No description provided for @whoScored.
+  ///
+  /// In en, this message translates to:
+  /// **'Scorer'**
+  String get whoScored;
+
+  /// No description provided for @whoAssisted.
+  ///
+  /// In en, this message translates to:
+  /// **'Assisted by'**
+  String get whoAssisted;
+
+  /// No description provided for @choosePlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a player'**
+  String get choosePlayer;
+
+  /// No description provided for @noAssistant.
+  ///
+  /// In en, this message translates to:
+  /// **'No assist'**
+  String get noAssistant;
+
+  /// No description provided for @ownGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Own goal'**
+  String get ownGoal;
+
+  /// No description provided for @ownGoalShort.
+  ///
+  /// In en, this message translates to:
+  /// **'OG'**
+  String get ownGoalShort;
+
+  /// No description provided for @assistAbbreviation.
+  ///
+  /// In en, this message translates to:
+  /// **'ast.'**
+  String get assistAbbreviation;
+
+  /// No description provided for @goalNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal {number}'**
+  String goalNumber(int number);
+
   /// No description provided for @submit.
   ///
   /// In en, this message translates to:

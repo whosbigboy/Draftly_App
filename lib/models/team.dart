@@ -22,6 +22,11 @@ class Team {
 
   int get playerCount => players.length;
 
+  String playerIdAt(int index) {
+    final player = players[index];
+    return player.id ?? 'team:${id ?? number}:player:$index';
+  }
+
   Map<String, Object?> toJson() => {
     'id': id ?? number,
     'number': number,
@@ -29,7 +34,10 @@ class Team {
     'color': color.id,
     'isCustomName': isCustomName,
     'strength': strength,
-    'players': players.map((player) => player.toJson()).toList(),
+    'players': [
+      for (var index = 0; index < players.length; index++)
+        {...players[index].toJson(), 'id': playerIdAt(index)},
+    ],
   };
 
   factory Team.fromJson(Map<String, Object?> json) {
@@ -57,11 +65,15 @@ class Team {
       isCustomName: isCustomName as bool? ?? false,
       strength: strength as int? ?? 0,
       players: List.unmodifiable(
-        rawPlayers.map((player) {
+        rawPlayers.asMap().entries.map((entry) {
+          final player = entry.value;
           if (player is! Map) {
             throw const FormatException('Invalid player data');
           }
-          return Player.fromJson(Map<String, Object?>.from(player));
+          final decoded = Player.fromJson(Map<String, Object?>.from(player));
+          return decoded.id == null
+              ? decoded.copyWith(id: 'team:$id:player:${entry.key}')
+              : decoded;
         }),
       ),
     );

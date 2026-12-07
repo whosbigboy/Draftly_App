@@ -135,6 +135,56 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get player => 'Игрок';
+
+  @override
+  String get goals => 'Голы';
+
+  @override
+  String get assists => 'Ассисты';
+
+  @override
+  String get gamesPlayed => 'Игр';
+
+  @override
+  String get topScorers => 'Топ-5 бомбардиров';
+
+  @override
+  String get topAssisters => 'Топ-5 ассистентов';
+
+  @override
+  String get noPlayerStatistics => 'Пока нет статистики игроков';
+
+  @override
+  String get goalsAndAssists => 'Голы и ассисты';
+
+  @override
+  String get whoScored => 'Кто забил';
+
+  @override
+  String get whoAssisted => 'Кто ассистировал';
+
+  @override
+  String get choosePlayer => 'Выберите игрока';
+
+  @override
+  String get noAssistant => 'Без ассистента';
+
+  @override
+  String get ownGoal => 'Автогол';
+
+  @override
+  String get ownGoalShort => 'АГ';
+
+  @override
+  String get assistAbbreviation => 'асс.';
+
+  @override
+  String goalNumber(int number) {
+    return 'Гол $number';
+  }
+
+  @override
   String get submit => 'Подтвердить';
 
   @override

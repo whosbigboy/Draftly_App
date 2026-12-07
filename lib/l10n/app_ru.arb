@@ -52,6 +52,29 @@
       }
     }
   },
+  "player": "Игрок",
+  "goals": "Голы",
+  "assists": "Ассисты",
+  "gamesPlayed": "Игр",
+  "topScorers": "Топ-5 бомбардиров",
+  "topAssisters": "Топ-5 ассистентов",
+  "noPlayerStatistics": "Пока нет статистики игроков",
+  "goalsAndAssists": "Голы и ассисты",
+  "whoScored": "Кто забил",
+  "whoAssisted": "Кто ассистировал",
+  "choosePlayer": "Выберите игрока",
+  "noAssistant": "Без ассистента",
+  "ownGoal": "Автогол",
+  "ownGoalShort": "АГ",
+  "assistAbbreviation": "асс.",
+  "goalNumber": "Гол {number}",
+  "@goalNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "submit": "Подтвердить",
   "saved": "Сохранено",
   "savedSchedules": "Сохранённые расписания",
