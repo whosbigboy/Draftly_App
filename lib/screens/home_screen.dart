@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_localizations.dart';
 import '../state/saved_schedules_provider.dart';
-import 'saved_schedules/saved_schedules_screen.dart';
+import 'saved_schedules_screen.dart';
 import 'text_mode_screen.dart';
 import 'tier_mode_screen.dart';
 

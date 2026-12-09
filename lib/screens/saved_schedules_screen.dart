@@ -8,7 +8,7 @@ import '../../models/team_color.dart';
 import '../../services/saved_schedule_repository.dart';
 import '../../state/saved_schedules_provider.dart';
 import '../../widgets/save_schedule_dialog.dart';
-import '../schedule_screen.dart';
+import 'schedule_screen.dart';
 
 class SavedSchedulesScreen extends ConsumerStatefulWidget {
   const SavedSchedulesScreen({super.key});
