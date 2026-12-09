@@ -12,7 +12,6 @@ import '../models/saved_schedule.dart';
 import '../models/schedule.dart';
 import '../models/schedule_settings.dart';
 import '../models/team.dart';
-import '../models/team_color.dart';
 import '../services/player_statistics_calculator.dart';
 import '../services/saved_schedule_repository.dart';
 import '../services/schedule_generator.dart';
@@ -24,6 +23,7 @@ import '../widgets/player_statistics_tables.dart';
 import '../widgets/save_schedule_dialog.dart';
 import '../widgets/schedule_match_card.dart';
 import '../widgets/team_roster_card.dart';
+import '../widgets/team_standings_table.dart';
 
 class ScheduleScreen extends ConsumerStatefulWidget {
   const ScheduleScreen({
@@ -571,7 +571,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
       matches: matches,
     );
     final hasResults = matches.any((match) => match.isFinished);
-    final locale = Localizations.localeOf(context).languageCode;
+    final languageCode = Localizations.localeOf(context).languageCode;
     final playerStats = const PlayerStatisticsCalculator().calculate(
       teams: _teams,
       matches: matches,
@@ -579,115 +579,11 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
     return ListView(
       padding: const EdgeInsets.all(12),
       children: [
-        Card(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return Table(
-                columnWidths: const {
-                  0: FixedColumnWidth(28),
-                  1: FlexColumnWidth(),
-                  2: FixedColumnWidth(26),
-                  3: FixedColumnWidth(24),
-                  4: FixedColumnWidth(24),
-                  5: FixedColumnWidth(24),
-                  6: FixedColumnWidth(34),
-                  7: FixedColumnWidth(38),
-                },
-                defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-                children: [
-                  TableRow(
-                    children: [
-                      const Text('#', textAlign: TextAlign.center),
-                      Text(locale == 'ru' ? 'Команда' : 'Team'),
-                      Text(
-                        locale == 'ru' ? 'И' : 'P',
-                        textAlign: TextAlign.center,
-                      ),
-                      const Text('W', textAlign: TextAlign.center),
-                      const Text('D', textAlign: TextAlign.center),
-                      const Text('L', textAlign: TextAlign.center),
-                      Text(
-                        locale == 'ru' ? 'РМ' : 'GD',
-                        textAlign: TextAlign.center,
-                      ),
-                      Text(
-                        locale == 'ru' ? 'Очки' : 'Pts',
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                  ...standings.asMap().entries.map((entry) {
-                    final row = entry.value;
-                    final team = _team(row.teamId);
-                    return TableRow(
-                      decoration: hasResults && entry.key == 0
-                          ? BoxDecoration(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .primaryContainer
-                                  .withValues(alpha: 0.35),
-                            )
-                          : null,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Text(
-                            '${row.place}',
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 18,
-                                height: 18,
-                                margin: const EdgeInsets.only(right: 5),
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: team.color.isMulticolor
-                                      ? const LinearGradient(
-                                          colors: [
-                                            Colors.red,
-                                            Colors.yellow,
-                                            Colors.green,
-                                            Colors.blue,
-                                          ],
-                                        )
-                                      : null,
-                                  color: team.color.isMulticolor
-                                      ? null
-                                      : Color(team.color.argb),
-                                ),
-                              ),
-                              Expanded(
-                                child: Text(
-                                  team.name ?? 'Команда ${team.number}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 12),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Text('${row.played}', textAlign: TextAlign.center),
-                        Text('${row.wins}', textAlign: TextAlign.center),
-                        Text('${row.draws}', textAlign: TextAlign.center),
-                        Text('${row.losses}', textAlign: TextAlign.center),
-                        Text(
-                          '${row.goalDifference}',
-                          textAlign: TextAlign.center,
-                        ),
-                        Text('${row.points}', textAlign: TextAlign.center),
-                      ],
-                    );
-                  }),
-                ],
-              );
-            },
-          ),
+        TeamStandingsTable(
+          standings: standings,
+          teamForId: _team,
+          hasResults: hasResults,
+          languageCode: languageCode,
         ),
         const SizedBox(height: 12),
         PlayerStatisticsTables(
