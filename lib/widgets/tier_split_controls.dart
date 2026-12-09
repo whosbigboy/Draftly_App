@@ -61,10 +61,12 @@ class TierSplitControls extends StatelessWidget {
           value: balanceCount,
           onChanged: onBalanceCountChanged,
         ),
-        FilledButton.icon(
-          onPressed: onSplit,
-          icon: const Icon(Icons.balance),
-          label: const Text('Разделить по силе'),
+        Center(
+          child: FilledButton.icon(
+            onPressed: onSplit,
+            icon: const Icon(Icons.balance),
+            label: const Text('Разделить по силе'),
+          ),
         ),
       ],
     );
