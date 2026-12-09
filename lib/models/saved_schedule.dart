@@ -50,7 +50,7 @@ class SavedSchedule {
     this.schemaVersion = currentSchemaVersion,
   });
 
-  static const currentSchemaVersion = 1;
+  static const currentSchemaVersion = 2;
 
   final String id;
   final String name;

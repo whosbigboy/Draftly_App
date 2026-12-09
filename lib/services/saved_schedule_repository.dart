@@ -47,7 +47,7 @@ class SharedPreferencesSavedScheduleRepository
        _clock = clock ?? DateTime.now;
 
   static const storageKey = 'draftly_saved_schedules';
-  static const currentSchemaVersion = 1;
+  static const currentSchemaVersion = 2;
   static const maxSchedules = 50;
 
   final Future<SharedPreferences> Function() _preferencesLoader;

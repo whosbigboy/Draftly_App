@@ -290,12 +290,6 @@ abstract class AppLocalizations {
   /// **'Field'**
   String get field;
 
-  /// No description provided for @resting.
-  ///
-  /// In en, this message translates to:
-  /// **'Resting'**
-  String get resting;
-
   /// No description provided for @games.
   ///
   /// In en, this message translates to:
@@ -361,6 +355,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Top 5 assisters'**
   String get topAssisters;
+
+  /// No description provided for @showAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get showAll;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
 
   /// No description provided for @noPlayerStatistics.
   ///
@@ -607,6 +613,130 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Results and the standings table will be reset.'**
   String get resetResultsMessage;
+
+  /// No description provided for @addGoalTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a goal for {teamName}'**
+  String addGoalTeam(String teamName);
+
+  /// No description provided for @removeGoalTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove a goal for {teamName}'**
+  String removeGoalTeam(String teamName);
+
+  /// No description provided for @teamNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Team {number}'**
+  String teamNumber(int number);
+
+  /// No description provided for @playedZeroZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Played 0:0'**
+  String get playedZeroZero;
+
+  /// No description provided for @resetPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get resetPlayed;
+
+  /// No description provided for @whoScoredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who scored?'**
+  String get whoScoredTitle;
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
+
+  /// No description provided for @deleteGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete goal'**
+  String get deleteGoal;
+
+  /// No description provided for @goalRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal removed'**
+  String get goalRemoved;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @authorNotSpecified.
+  ///
+  /// In en, this message translates to:
+  /// **'Author not specified'**
+  String get authorNotSpecified;
+
+  /// No description provided for @assistLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Assist: {name}'**
+  String assistLine(String name);
+
+  /// No description provided for @gameScoreShare.
+  ///
+  /// In en, this message translates to:
+  /// **'{game} {number}: {teamA} {scoreA}:{scoreB} {teamB}'**
+  String gameScoreShare(
+    String game,
+    int number,
+    String teamA,
+    int scoreA,
+    int scoreB,
+    String teamB,
+  );
+
+  /// No description provided for @goalShareLine.
+  ///
+  /// In en, this message translates to:
+  /// **'⚽ {scorer} — {team}'**
+  String goalShareLine(String scorer, String team);
+
+  /// No description provided for @goalShareWithAssist.
+  ///
+  /// In en, this message translates to:
+  /// **'⚽ {scorer} (assist: {assistant}) — {team}'**
+  String goalShareWithAssist(String scorer, String assistant, String team);
+
+  /// No description provided for @standingShareLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{place}. {team} · P {played}, W {wins}, D {draws}, L {losses}, GD {goalDifference}, Pts {points}'**
+  String standingShareLine(
+    int place,
+    String team,
+    int played,
+    int wins,
+    int draws,
+    int losses,
+    int goalDifference,
+    int points,
+  );
+
+  /// No description provided for @draw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw'**
+  String get draw;
+
+  /// No description provided for @winner.
+  ///
+  /// In en, this message translates to:
+  /// **'Winner: {team}'**
+  String winner(String team);
 }
 
 class _AppLocalizationsDelegate

@@ -72,7 +72,8 @@ void main() {
     await preferences.setString(
       SharedPreferencesSavedScheduleRepository.storageKey,
       jsonEncode({
-        'schemaVersion': 1,
+        'schemaVersion':
+            SharedPreferencesSavedScheduleRepository.currentSchemaVersion,
         'schedules': [
           valid.toJson(),
           {'id': 'damaged'},
@@ -126,7 +127,8 @@ void main() {
       await preferences.setString(
         SharedPreferencesSavedScheduleRepository.storageKey,
         jsonEncode({
-          'schemaVersion': 1,
+          'schemaVersion':
+              SharedPreferencesSavedScheduleRepository.currentSchemaVersion,
           'schedules': [current.toJson(), futureRecord],
         }),
       );
@@ -172,7 +174,7 @@ void main() {
   });
 
   test(
-    'accepts version-zero root data and writes version one on mutation',
+    'accepts version-zero root data and writes the current schema on mutation',
     () async {
       final preferences = await SharedPreferences.getInstance();
       final legacy = _schedule().toJson()..remove('schemaVersion');
@@ -195,7 +197,10 @@ void main() {
                 )!,
               )
               as Map<String, dynamic>;
-      expect(stored['schemaVersion'], 1);
+      expect(
+        stored['schemaVersion'],
+        SharedPreferencesSavedScheduleRepository.currentSchemaVersion,
+      );
     },
   );
 }

@@ -22,10 +22,6 @@ import '../state/saved_schedules_provider.dart';
 import '../widgets/save_schedule_dialog.dart';
 import '../widgets/team_roster_card.dart';
 
-const _ownGoalValue = '__own_goal__';
-const _noScorerValue = '__no_scorer__';
-const _noAssistantValue = '__no_assistant__';
-
 class ScheduleScreen extends ConsumerStatefulWidget {
   const ScheduleScreen({
     super.key,
@@ -78,9 +74,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
       if (savedSchedule != null) {
         for (final savedMatch in savedSchedule.matches) {
           final match = savedMatch.match;
-          if (match.scoreA != null ||
-              match.scoreB != null ||
-              match.goals.isNotEmpty) {
+          if (match.isPlayed || match.goals.isNotEmpty) {
             scoreNotifier.restoreMatch(match);
           }
         }
@@ -115,7 +109,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
   Future<void> _shuffle() async {
     final scores = ref.read(matchScoresProvider);
     final hasResults = scores.values.any(
-      (score) => score.scoreA != null || score.scoreB != null,
+      (match) => match.isPlayed || match.goals.isNotEmpty,
     );
     if (_savedScheduleId != null || hasResults) {
       final l10n = AppLocalizations.of(context);
@@ -149,9 +143,9 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
     _generate(clearScores: true);
   }
 
-  Map<int, MatchScore> get _currentScores => ref.read(matchScoresProvider);
+  Map<int, Match> get _currentScores => ref.read(matchScoresProvider);
 
-  List<Match> _matchesWithScoresFrom(Map<int, MatchScore> scores) {
+  List<Match> _matchesWithScoresFrom(Map<int, Match> scores) {
     return [
       for (final slot in _schedule.slots)
         for (final match in slot.matches)
@@ -159,13 +153,10 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
     ];
   }
 
-  Match _matchWithScore(Match match, MatchScore? score) {
+  Match _matchWithScore(Match match, Match? score) {
     return match.copyWith(
-      scoreA: score?.scoreA,
-      scoreB: score?.scoreB,
       goals: score?.goals ?? match.goals,
-      clearScoreA: score != null && score.scoreA == null,
-      clearScoreB: score != null && score.scoreB == null,
+      isPlayed: score?.isPlayed ?? match.isPlayed,
     );
   }
 
@@ -346,38 +337,72 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
     return number + matchIndex;
   }
 
-  void _setScoreA(Match match, String value) {
-    final score = value.isEmpty ? null : int.tryParse(value)?.clamp(0, 99);
-    ref
-        .read(matchScoresProvider.notifier)
-        .setScoreA(match.id, score, teamId: match.teamA);
+  void _changeScore(Match match, Team team, int delta) {
+    final notifier = ref.read(matchScoresProvider.notifier);
+    final teamId = team.id ?? team.number;
+    if (delta > 0) {
+      unawaited(_addGoalAndEdit(match, team));
+      return;
+    }
+    final removed = notifier.removeLastGoal(match, teamId);
+    if (removed == null ||
+        (!removed.isOwnGoal &&
+            removed.scorerPlayerId == null &&
+            removed.assistPlayerId == null)) {
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.goalRemoved),
+        action: SnackBarAction(
+          label: l10n.undo,
+          onPressed: () => notifier.restoreGoal(match, removed),
+        ),
+      ),
+    );
   }
 
-  void _setScoreB(Match match, String value) {
-    final score = value.isEmpty ? null : int.tryParse(value)?.clamp(0, 99);
-    ref
-        .read(matchScoresProvider.notifier)
-        .setScoreB(match.id, score, teamId: match.teamB);
+  void _markPlayed(Match match) {
+    ref.read(matchScoresProvider.notifier).markPlayed(match);
+  }
+
+  void _resetPlayed(Match match) {
+    ref.read(matchScoresProvider.notifier).resetPlayed(match);
   }
 
   String _matchText() {
     final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).languageCode;
     final buffer = StringBuffer('Draftly\n\n');
     var gameNumber = 1;
     final matches = _matchesWithScoresFrom(ref.read(matchScoresProvider));
     for (final match in matches) {
       final teamA = _team(match.teamA);
       final teamB = _team(match.teamB);
-      buffer.write(
-        '${l10n.game} $gameNumber: '
-        '${teamA.name} (${teamA.color.localizedName(locale)}) — '
-        '${teamB.name} (${teamB.color.localizedName(locale)})',
+      buffer.writeln(
+        l10n.gameScoreShare(
+          l10n.game,
+          gameNumber,
+          _teamName(teamA),
+          match.scoreA,
+          match.scoreB,
+          _teamName(teamB),
+        ),
       );
-      if (match.isFinished) {
-        buffer.write(' ${match.scoreA}:${match.scoreB}');
+      for (final goal in match.goals) {
+        final team = _team(goal.teamId);
+        final scorer = goal.isOwnGoal
+            ? l10n.ownGoalShort
+            : _playerName(team, goal.scorerPlayerId) ?? l10n.authorNotSpecified;
+        final assistant = goal.isOwnGoal
+            ? null
+            : _playerName(team, goal.assistPlayerId);
+        buffer.writeln(
+          assistant == null
+              ? l10n.goalShareLine(scorer, _teamName(team))
+              : l10n.goalShareWithAssist(scorer, assistant, _teamName(team)),
+        );
       }
-      buffer.writeln();
       gameNumber++;
     }
 
@@ -386,19 +411,27 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
       matches: matches,
     );
     buffer.writeln();
-    buffer.writeln(locale == 'ru' ? 'Таблица' : 'Standings');
+    buffer.writeln(l10n.standings);
     for (final row in standings) {
       final team = _team(row.teamId);
       buffer.writeln(
-        '${row.place}. ${team.name} (${team.color.localizedName(locale)}) '
-        '${locale == 'ru' ? 'И' : 'P'} ${row.played}, '
-        'W ${row.wins}, D ${row.draws}, L ${row.losses}, '
-        '${locale == 'ru' ? 'РМ' : 'GD'} ${row.goalDifference}, '
-        '${locale == 'ru' ? 'Очки' : 'Pts'} ${row.points}',
+        l10n.standingShareLine(
+          row.place,
+          _teamName(team),
+          row.played,
+          row.wins,
+          row.draws,
+          row.losses,
+          row.goalDifference,
+          row.points,
+        ),
       );
     }
     return buffer.toString();
   }
+
+  String _teamName(Team team) =>
+      team.name ?? AppLocalizations.of(context).teamNumber(team.number);
 
   void _copy() {
     Clipboard.setData(ClipboardData(text: _matchText()));
@@ -409,212 +442,146 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
   }
 
   Widget _teamBadge(Team team) {
-    final foreground = team.color.isDark ? Colors.white : Colors.black;
     return Expanded(
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 42),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          gradient: team.color.isMulticolor
-              ? const LinearGradient(
-                  colors: [
-                    Colors.red,
-                    Colors.orange,
-                    Colors.green,
-                    Colors.blue,
-                  ],
-                )
-              : null,
-          color: team.color.isMulticolor ? null : Color(team.color.argb),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 20,
-              height: 20,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: team.color.isMulticolor ? null : Color(team.color.argb),
-                gradient: team.color.isMulticolor
-                    ? const LinearGradient(
-                        colors: [
-                          Colors.red,
-                          Colors.yellow,
-                          Colors.green,
-                          Colors.blue,
-                        ],
-                      )
-                    : null,
-                border: Border.all(color: foreground),
-              ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          _teamColorMarker(team),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              _teamName(team),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleSmall,
             ),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                team.name ?? 'Команда ${team.number}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: foreground,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _scoreField(Match match, {required bool isTeamA}) {
-    final scores = ref.watch(matchScoresProvider);
-    final score = scores[match.id];
-    return _ScoreField(
-      key: ValueKey('score_${match.id}_${isTeamA ? 'a' : 'b'}'),
-      value: isTeamA ? score?.scoreA : score?.scoreB,
-      onChanged: (value) {
-        if (isTeamA) {
-          _setScoreA(match, value);
-        } else {
-          _setScoreB(match, value);
-        }
-      },
+  Widget _teamColorMarker(Team team, {double size = 14, Key? key}) {
+    final outline = team.color.isDark ? Colors.white70 : Colors.black54;
+    return Container(
+      key: key ?? ValueKey('goal_color_${team.id ?? team.number}'),
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: team.color.isMulticolor ? null : Color(team.color.argb),
+        gradient: team.color.isMulticolor
+            ? const LinearGradient(
+                colors: [Colors.red, Colors.orange, Colors.green, Colors.blue],
+              )
+            : null,
+        border: Border.all(color: outline, width: 1),
+      ),
     );
   }
 
-  Widget _goalEditor(Match match, Team team, AppLocalizations l10n) {
+  Widget _scoreStepper(Match match, Team team, AppLocalizations l10n) {
     final teamId = team.id ?? team.number;
-    final goals = match.goals.where((goal) => goal.teamId == teamId).toList();
-    if (goals.isEmpty) return const SizedBox.shrink();
-    final players = [
-      for (var index = 0; index < team.players.length; index++)
-        (id: team.playerIdAt(index), name: team.players[index].name),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var index = 0; index < goals.length; index++)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${l10n.goalNumber(index + 1)} · ${l10n.whoScored}',
-                  style: Theme.of(context).textTheme.labelMedium,
-                ),
-                DropdownButtonFormField<String>(
-                  key: ValueKey('scorer_${match.id}_${team.id}_$index'),
-                  initialValue: goals[index].isOwnGoal
-                      ? _ownGoalValue
-                      : goals[index].scorerPlayerId,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    isDense: true,
-                    hintText: l10n.choosePlayer,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 8,
-                    ),
-                  ),
-                  items: [
-                    DropdownMenuItem(
-                      value: _noScorerValue,
-                      child: Text(l10n.choosePlayer),
-                    ),
-                    for (final player in players)
-                      DropdownMenuItem(
-                        value: player.id,
-                        child: Text(
-                          player.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    DropdownMenuItem(
-                      value: _ownGoalValue,
-                      child: Text(l10n.ownGoal),
-                    ),
-                  ],
-                  onTap: () => FocusScope.of(context).unfocus(),
-                  onChanged: (value) {
-                    final updated = goals[index];
-                    _updateGoal(
-                      match,
-                      team,
-                      index,
-                      updated.copyWith(
-                        scorerPlayerId:
-                            value == null ||
-                                value == _ownGoalValue ||
-                                value == _noScorerValue
-                            ? null
-                            : value,
-                        clearScorer:
-                            value == null ||
-                            value == _ownGoalValue ||
-                            value == _noScorerValue,
-                        assistantPlayerId: null,
-                        clearAssistant: true,
-                        isOwnGoal: value == _ownGoalValue,
-                      ),
-                    );
-                  },
-                ),
-                if (!goals[index].isOwnGoal)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: DropdownButtonFormField<String>(
-                      key: ValueKey('assistant_${match.id}_${team.id}_$index'),
-                      initialValue:
-                          goals[index].assistantPlayerId ?? _noAssistantValue,
-                      isExpanded: true,
-                      decoration: InputDecoration(
-                        isDense: true,
-                        labelText: l10n.whoAssisted,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 8,
-                        ),
-                      ),
-                      items: [
-                        DropdownMenuItem(
-                          value: _noAssistantValue,
-                          child: Text(l10n.noAssistant),
-                        ),
-                        for (final player in players)
-                          if (player.id != goals[index].scorerPlayerId)
-                            DropdownMenuItem(
-                              value: player.id,
-                              child: Text(
-                                player.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                      ],
-                      onTap: () => FocusScope.of(context).unfocus(),
-                      onChanged: (value) => _updateGoal(
-                        match,
-                        team,
-                        index,
-                        goals[index].copyWith(
-                          assistantPlayerId: value == _noAssistantValue
-                              ? null
-                              : value,
-                          clearAssistant: value == _noAssistantValue,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
+    final score = teamId == match.teamA ? match.scoreA : match.scoreB;
+    return SizedBox(
+      width: 120,
+      child: Row(
+        children: [
+          Semantics(
+            button: true,
+            enabled: score > 0,
+            label: l10n.removeGoalTeam(
+              team.name ?? l10n.teamNumber(team.number),
+            ),
+            child: IconButton(
+              key: ValueKey('score_${match.id}_${teamId}_minus'),
+              onPressed: score > 0 ? () => _changeScore(match, team, -1) : null,
+              constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+              icon: const Icon(Icons.remove),
             ),
           ),
-      ],
+          SizedBox(
+            width: 24,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '$score',
+                key: ValueKey('score_${match.id}_${teamId}_value'),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                  color: match.isPlayed
+                      ? Theme.of(context).colorScheme.onSurface
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+          Semantics(
+            button: true,
+            enabled: score < 99,
+            label: l10n.addGoalTeam(team.name ?? l10n.teamNumber(team.number)),
+            child: IconButton(
+              key: ValueKey('score_${match.id}_${teamId}_plus'),
+              onPressed: score < 99 ? () => _changeScore(match, team, 1) : null,
+              constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+              icon: const Icon(Icons.add),
+            ),
+          ),
+        ],
+      ),
     );
+  }
+
+  Future<_GoalEditorResult?> _showGoalEditor(
+    Team team,
+    MatchGoal goal, {
+    bool canDelete = false,
+    bool showSkip = false,
+  }) {
+    return showModalBottomSheet<_GoalEditorResult>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => _GoalEditorSheet(
+        team: team,
+        goal: goal,
+        canDelete: canDelete,
+        showSkip: showSkip,
+      ),
+    );
+  }
+
+  Future<void> _addGoalAndEdit(Match match, Team team) async {
+    final notifier = ref.read(matchScoresProvider.notifier);
+    final teamId = team.id ?? team.number;
+    if (!notifier.addGoal(match, teamId) || team.players.isEmpty) return;
+    final updatedMatch = notifier.matchFor(match);
+    final teamGoalIndex =
+        updatedMatch.goals.where((goal) => goal.teamId == teamId).length - 1;
+    final goal = updatedMatch.goals
+        .where((entry) => entry.teamId == teamId)
+        .last;
+    final result = await _showGoalEditor(team, goal, showSkip: true);
+    if (!mounted || result == null || result.goal == null) return;
+    _updateGoal(match, team, teamGoalIndex, result.goal!);
+  }
+
+  Future<void> _editGoal(
+    Match match,
+    Team team,
+    int teamGoalIndex,
+    MatchGoal goal,
+  ) async {
+    if (team.players.isEmpty) return;
+    final result = await _showGoalEditor(team, goal, canDelete: true);
+    if (!mounted || result == null) return;
+    if (result.delete) {
+      _deleteGoal(match, team, teamGoalIndex);
+    } else if (result.goal != null) {
+      _updateGoal(match, team, teamGoalIndex, result.goal!);
+    }
   }
 
   void _updateGoal(
@@ -623,9 +590,8 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
     int teamGoalIndex,
     MatchGoal updatedGoal,
   ) {
-    final score = ref.read(matchScoresProvider)[match.id];
-    if (score == null) return;
     final teamId = team.id ?? team.number;
+    final score = ref.read(matchScoresProvider)[match.id] ?? match;
     final updatedGoals = List<MatchGoal>.of(score.goals);
     var seen = 0;
     for (var index = 0; index < score.goals.length; index++) {
@@ -635,27 +601,22 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
         break;
       }
     }
-    ref.read(matchScoresProvider.notifier).setGoals(match.id, updatedGoals);
+    ref.read(matchScoresProvider.notifier).setGoals(match, updatedGoals);
   }
 
-  String _goalSummary(Match match, Team team, AppLocalizations l10n) {
-    final parts = <String>[];
+  void _deleteGoal(Match match, Team team, int teamGoalIndex) {
     final teamId = team.id ?? team.number;
-    for (final goal in match.goals.where((goal) => goal.teamId == teamId)) {
-      if (goal.isOwnGoal) {
-        parts.add(l10n.ownGoalShort);
-        continue;
+    final current = ref.read(matchScoresProvider)[match.id] ?? match;
+    final updatedGoals = List<MatchGoal>.of(current.goals);
+    var seen = 0;
+    for (var index = 0; index < updatedGoals.length; index++) {
+      if (updatedGoals[index].teamId != teamId) continue;
+      if (seen++ == teamGoalIndex) {
+        updatedGoals.removeAt(index);
+        break;
       }
-      final scorer = _playerName(team, goal.scorerPlayerId);
-      if (scorer == null) continue;
-      final assistant = _playerName(team, goal.assistantPlayerId);
-      parts.add(
-        assistant == null
-            ? scorer
-            : '$scorer (${l10n.assistAbbreviation} $assistant)',
-      );
     }
-    return parts.join(', ');
+    ref.read(matchScoresProvider.notifier).setGoals(match, updatedGoals);
   }
 
   String? _playerName(Team team, String? playerId) {
@@ -672,73 +633,150 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
     Team teamB,
     AppLocalizations l10n,
   ) {
-    final summaryA = _goalSummary(match, teamA, l10n);
-    final summaryB = _goalSummary(match, teamB, l10n);
-    if (summaryA.isEmpty && summaryB.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Text(
-              summaryA,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 220),
+      alignment: Alignment.topCenter,
+      child: match.goals.isEmpty
+          ? const SizedBox.shrink()
+          : Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: _teamGoalColumn(match, teamA, l10n)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        12,
+                        0,
+                        12,
+                        0,
+                      ),
+                      child: _teamGoalColumn(match, teamB, l10n),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              summaryB,
-              textAlign: TextAlign.end,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 
-  Widget _goalManagement(
+  Widget _teamGoalColumn(Match match, Team team, AppLocalizations l10n) {
+    final teamId = team.id ?? team.number;
+    final goals = match.goals.where((goal) => goal.teamId == teamId).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var index = 0; index < goals.length; index++)
+          _goalRow(match, team, index, goals[index], l10n),
+      ],
+    );
+  }
+
+  Widget _goalRow(
     Match match,
-    Team teamA,
-    Team teamB,
+    Team team,
+    int teamGoalIndex,
+    MatchGoal goal,
     AppLocalizations l10n,
   ) {
-    if (match.goals.isEmpty) return const SizedBox.shrink();
-    return ExpansionTile(
-      tilePadding: EdgeInsets.zero,
-      childrenPadding: EdgeInsets.zero,
-      dense: true,
-      title: Text(
-        l10n.goalsAndAssists,
-        style: Theme.of(context).textTheme.labelLarge,
+    final teamId = team.id ?? team.number;
+    final scorer = goal.isOwnGoal
+        ? l10n.ownGoalShort
+        : _playerName(team, goal.scorerPlayerId) ?? l10n.authorNotSpecified;
+    final assistant = goal.isOwnGoal
+        ? null
+        : _playerName(team, goal.assistPlayerId);
+    final noScorer = !goal.isOwnGoal && goal.scorerPlayerId == null;
+    return Semantics(
+      button: team.players.isNotEmpty,
+      label: '${l10n.goalNumber(teamGoalIndex + 1)}: $scorer',
+      child: InkWell(
+        key: ValueKey(
+          'goal_entry_${match.id}_${team.id ?? team.number}_$teamGoalIndex',
+        ),
+        borderRadius: BorderRadius.circular(8),
+        onTap: team.players.isEmpty
+            ? null
+            : () => _editGoal(match, team, teamGoalIndex, goal),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: _teamColorMarker(
+                  team,
+                  size: 12,
+                  key: ValueKey(
+                    'goal_color_${match.id}_${teamId}_$teamGoalIndex',
+                  ),
+                ),
+              ),
+              const SizedBox(width: 5),
+              if (noScorer)
+                Padding(
+                  padding: const EdgeInsets.only(top: 2, right: 3),
+                  child: Icon(
+                    Icons.sports_soccer,
+                    size: 14,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      scorer,
+                      key: ValueKey(
+                        'goal_scorer_text_${match.id}_${teamId}_$teamGoalIndex',
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: noScorer
+                            ? Theme.of(context).colorScheme.onSurfaceVariant
+                            : null,
+                      ),
+                      textAlign: TextAlign.start,
+                    ),
+                    if (assistant != null)
+                      Text(
+                        l10n.assistLine(assistant),
+                        key: ValueKey(
+                          'goal_assist_text_${match.id}_${teamId}_$teamGoalIndex',
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                        textAlign: TextAlign.start,
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
-      children: [
-        _goalEditor(match, teamA, l10n),
-        _goalEditor(match, teamB, l10n),
-      ],
     );
   }
 
   String _finishedText(Match match, Team teamA, Team teamB) {
     if (!match.isFinished) return '';
-    final isRussian = Localizations.localeOf(context).languageCode == 'ru';
+    final l10n = AppLocalizations.of(context);
     if (match.scoreA == match.scoreB) {
-      return isRussian ? 'Ничья' : 'Draw';
+      return l10n.draw;
     }
-    if (match.scoreA! > match.scoreB!) {
-      return isRussian ? 'Победила: ${teamA.name}' : 'Winner: ${teamA.name}';
+    if (match.scoreA > match.scoreB) {
+      return l10n.winner(_teamName(teamA));
     }
-    return isRussian ? 'Победила: ${teamB.name}' : 'Winner: ${teamB.name}';
+    return l10n.winner(_teamName(teamB));
   }
 
   Widget _gamesTab(AppLocalizations l10n) {
@@ -753,91 +791,110 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
     ];
     for (var slotIndex = 0; slotIndex < _schedule.slots.length; slotIndex++) {
       final slot = _schedule.slots[slotIndex];
-      final resting = _teams
-          .where((team) => !slot.teamIdsInSlot.contains(team.id ?? team.number))
-          .toList();
-      final firstGame = _gameNumber(slotIndex, 0);
-      final lastGame = firstGame + slot.matches.length - 1;
-      final matchCards = <Widget>[];
       for (var matchIndex = 0; matchIndex < slot.matches.length; matchIndex++) {
         final match = matchesWithScores[_gameNumber(slotIndex, matchIndex) - 1];
         final teamA = _team(match.teamA);
         final teamB = _team(match.teamB);
-        matchCards.add(
+        cards.add(
           Card(
             key: ValueKey('schedule_match_${match.id}'),
-            margin: const EdgeInsets.only(top: 10),
-            color: match.isFinished
+            margin: const EdgeInsets.only(bottom: 10),
+            color: match.isPlayed
                 ? Theme.of(
                     context,
                   ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.65)
                 : null,
             child: Padding(
               padding: const EdgeInsets.all(10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (slot.matches.length > 1)
-                    Text(
-                      '${l10n.field} ${matchIndex + 1}',
-                      style: Theme.of(context).textTheme.bodySmall,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${l10n.game} ${_gameNumber(slotIndex, matchIndex)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                        ),
+                        if (slot.matches.length > 1) const SizedBox(width: 8),
+                        if (slot.matches.length > 1)
+                          Text(
+                            '${l10n.field} ${matchIndex + 1}',
+                            maxLines: 1,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                      ],
                     ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      _teamBadge(teamA),
-                      const SizedBox(width: 6),
-                      _scoreField(match, isTeamA: true),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 6),
-                        child: Text(':'),
-                      ),
-                      _scoreField(match, isTeamA: false),
-                      const SizedBox(width: 6),
-                      _teamBadge(teamB),
-                    ],
-                  ),
-                  _goalSummaries(match, teamA, teamB, l10n),
-                  _goalManagement(match, teamA, teamB, l10n),
-                  if (match.isFinished)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Text(
-                        _finishedText(match, teamA, teamB),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        _teamBadge(teamA),
+                        const SizedBox(width: 8),
+                        _teamBadge(teamB),
+                      ],
                     ),
-                ],
+                    Row(
+                      key: ValueKey('score_controls_${match.id}'),
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _scoreStepper(match, teamA, l10n),
+                        SizedBox(
+                          width: 8,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              ':',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                          ),
+                        ),
+                        _scoreStepper(match, teamB, l10n),
+                      ],
+                    ),
+                    if (match.scoreA == 0 &&
+                        match.scoreB == 0 &&
+                        !match.isPlayed)
+                      Center(
+                        child: TextButton(
+                          key: ValueKey('played_${match.id}'),
+                          onPressed: () => _markPlayed(match),
+                          child: Text(l10n.playedZeroZero),
+                        ),
+                      )
+                    else if (match.scoreA == 0 &&
+                        match.scoreB == 0 &&
+                        match.isPlayed &&
+                        match.goals.isEmpty)
+                      Center(
+                        child: TextButton(
+                          key: ValueKey('reset_played_${match.id}'),
+                          onPressed: () => _resetPlayed(match),
+                          child: Text(l10n.resetPlayed),
+                        ),
+                      ),
+                    if (match.goals.isNotEmpty) const Divider(height: 1),
+                    _goalSummaries(match, teamA, teamB, l10n),
+                    if (match.isFinished)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          _finishedText(match, teamA, teamB),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
         );
       }
-      cards.add(
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  slot.matches.length == 1
-                      ? '${l10n.game} $firstGame'
-                      : '${l10n.game} $firstGame–$lastGame',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                ...matchCards,
-                if (resting.isNotEmpty)
-                  Text(
-                    '${l10n.resting}: '
-                    '${resting.map((team) => team.name).join(', ')}',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-              ],
-            ),
-          ),
-        ),
-      );
     }
     return ListView(padding: const EdgeInsets.all(16), children: cards);
   }
@@ -971,6 +1028,8 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
         _playerStatsTable(
           title: l10n.topScorers,
           rows: playerStats.topScorers,
+          allRows: playerStats.allScorers,
+          tableId: 'scorers',
           teamsColumnTitle: l10n.team,
           metricColumnTitle: l10n.goals,
           metric: (row) => row.goals,
@@ -980,6 +1039,8 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
         _playerStatsTable(
           title: l10n.topAssisters,
           rows: playerStats.topAssisters,
+          allRows: playerStats.allAssisters,
+          tableId: 'assisters',
           teamsColumnTitle: l10n.team,
           metricColumnTitle: l10n.assists,
           metric: (row) => row.assists,
@@ -992,6 +1053,8 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
   Widget _playerStatsTable({
     required String title,
     required List<PlayerStatisticsRow> rows,
+    required List<PlayerStatisticsRow> allRows,
+    required String tableId,
     required String teamsColumnTitle,
     required String metricColumnTitle,
     required int Function(PlayerStatisticsRow) metric,
@@ -1003,7 +1066,50 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            Row(
+              key: ValueKey('player_stats_heading_$tableId'),
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    key: ValueKey('player_stats_title_$tableId'),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                if (allRows.length > rows.length)
+                  Flexible(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextButton(
+                        key: ValueKey('show_all_$tableId'),
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          tapTargetSize: MaterialTapTargetSize.padded,
+                          minimumSize: const Size(48, 48),
+                          textStyle: Theme.of(context).textTheme.labelMedium,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                        ),
+                        onPressed: () => _showAllPlayerStats(
+                          title: title,
+                          tableId: tableId,
+                          metric: metric,
+                          metricColumnTitle: metricColumnTitle,
+                          teamsColumnTitle: teamsColumnTitle,
+                        ),
+                        child: Text(
+                          l10n.showAll,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
             const SizedBox(height: 8),
             if (rows.isEmpty)
               Padding(
@@ -1049,6 +1155,127 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
     );
   }
 
+  Future<void> _showAllPlayerStats({
+    required String title,
+    required String tableId,
+    required int Function(PlayerStatisticsRow) metric,
+    required String metricColumnTitle,
+    required String teamsColumnTitle,
+  }) {
+    return showDialog<void>(
+      context: context,
+      builder: (dialogContext) => Consumer(
+        builder: (context, ref, _) {
+          final matches = _matchesWithScoresFrom(
+            ref.watch(matchScoresProvider),
+          );
+          final statistics = const PlayerStatisticsCalculator().calculate(
+            teams: _teams,
+            matches: matches,
+          );
+          final currentRows = tableId == 'scorers'
+              ? statistics.allScorers
+              : statistics.allAssisters;
+          final l10n = AppLocalizations.of(context);
+          return Dialog.fullscreen(
+            child: SafeArea(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 8, 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                        ),
+                        Semantics(
+                          button: true,
+                          label: l10n.close,
+                          child: IconButton(
+                            key: const ValueKey('player_stats_close'),
+                            tooltip: l10n.close,
+                            constraints: const BoxConstraints.tightFor(
+                              width: 48,
+                              height: 48,
+                            ),
+                            onPressed: () => Navigator.of(dialogContext).pop(),
+                            icon: const Icon(Icons.close),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Table(
+                      columnWidths: const {
+                        0: FixedColumnWidth(24),
+                        1: FlexColumnWidth(2.2),
+                        2: FlexColumnWidth(1.7),
+                        3: FixedColumnWidth(38),
+                        4: FixedColumnWidth(36),
+                      },
+                      defaultVerticalAlignment:
+                          TableCellVerticalAlignment.middle,
+                      children: [
+                        TableRow(
+                          children: [
+                            Text(
+                              '#',
+                              style: Theme.of(context).textTheme.labelSmall,
+                            ),
+                            _statsHeader(l10n.player),
+                            _statsHeader(teamsColumnTitle),
+                            _statsHeader(l10n.gamesPlayed, center: true),
+                            _statsHeader(metricColumnTitle, center: true),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  Expanded(
+                    child: ListView.builder(
+                      key: const ValueKey('expanded_player_stats_list'),
+                      itemCount: currentRows.length,
+                      itemBuilder: (context, index) => Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Table(
+                          columnWidths: const {
+                            0: FixedColumnWidth(24),
+                            1: FlexColumnWidth(2.2),
+                            2: FlexColumnWidth(1.7),
+                            3: FixedColumnWidth(38),
+                            4: FixedColumnWidth(36),
+                          },
+                          defaultVerticalAlignment:
+                              TableCellVerticalAlignment.middle,
+                          children: [
+                            _playerStatsRow(
+                              place: index + 1,
+                              row: currentRows[index],
+                              metricValue: metric(currentRows[index]),
+                              maxPlayerNameLines: 2,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Widget _statsHeader(String label, {bool center = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -1066,19 +1293,24 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
     required int place,
     required PlayerStatisticsRow row,
     required int metricValue,
+    int maxPlayerNameLines = 1,
   }) {
     final team = _team(row.teamId);
     return TableRow(
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 5),
-          child: Text('$place'),
+          child: Text(
+            '$place',
+            key: ValueKey('player_stats_place_${row.playerId}'),
+          ),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 5),
           child: Text(
             row.playerName,
-            maxLines: 1,
+            key: ValueKey('player_stats_name_${row.playerId}'),
+            maxLines: maxPlayerNameLines,
             overflow: TextOverflow.ellipsis,
           ),
         ),
@@ -1118,7 +1350,11 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
           ),
         ),
         Text('${row.played}', textAlign: TextAlign.center),
-        Text('$metricValue', textAlign: TextAlign.center),
+        Text(
+          '$metricValue',
+          key: ValueKey('player_stats_metric_${row.playerId}'),
+          textAlign: TextAlign.center,
+        ),
       ],
     );
   }
@@ -1209,72 +1445,253 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
 
 enum _ExitAction { save, discard, cancel }
 
-class _ScoreField extends StatefulWidget {
-  const _ScoreField({super.key, required this.value, required this.onChanged});
+class _GoalEditorResult {
+  const _GoalEditorResult.updated(this.goal) : delete = false;
 
-  final int? value;
-  final ValueChanged<String> onChanged;
+  const _GoalEditorResult.deleted() : goal = null, delete = true;
 
-  @override
-  State<_ScoreField> createState() => _ScoreFieldState();
+  final MatchGoal? goal;
+  final bool delete;
 }
 
-class _ScoreFieldState extends State<_ScoreField> {
-  late final TextEditingController _controller;
-  late final FocusNode _focusNode;
+class _GoalEditorSheet extends StatefulWidget {
+  const _GoalEditorSheet({
+    required this.team,
+    required this.goal,
+    required this.canDelete,
+    required this.showSkip,
+  });
+
+  final Team team;
+  final MatchGoal goal;
+  final bool canDelete;
+  final bool showSkip;
 
   @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(text: _textFor(widget.value));
-    _focusNode = FocusNode()..addListener(_handleFocusChanged);
-  }
+  State<_GoalEditorSheet> createState() => _GoalEditorSheetState();
+}
 
-  @override
-  void didUpdateWidget(covariant _ScoreField oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.value != oldWidget.value) _syncExternalValue();
-  }
-
-  @override
-  void dispose() {
-    _focusNode
-      ..removeListener(_handleFocusChanged)
-      ..dispose();
-    _controller.dispose();
-    super.dispose();
-  }
-
-  String _textFor(int? value) => value?.toString() ?? '';
-
-  void _handleFocusChanged() {
-    if (!_focusNode.hasFocus) _syncExternalValue();
-  }
-
-  void _syncExternalValue() {
-    if (_focusNode.hasFocus) return;
-    final text = _textFor(widget.value);
-    if (_controller.text == text) return;
-    _controller.value = TextEditingValue(
-      text: text,
-      selection: TextSelection.collapsed(offset: text.length),
-    );
-  }
+class _GoalEditorSheetState extends State<_GoalEditorSheet> {
+  late String? _scorerPlayerId = widget.goal.scorerPlayerId;
+  late String? _assistPlayerId = widget.goal.assistPlayerId;
+  late bool _isOwnGoal = widget.goal.isOwnGoal;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 46,
-      child: TextField(
-        controller: _controller,
-        focusNode: _focusNode,
-        keyboardType: TextInputType.number,
-        textAlign: TextAlign.center,
-        inputFormatters: [
-          FilteringTextInputFormatter.digitsOnly,
-          LengthLimitingTextInputFormatter(2),
-        ],
-        onChanged: widget.onChanged,
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final media = MediaQuery.of(context);
+    final canSave = _isOwnGoal || _scorerPlayerId != null;
+    final teamColor = widget.team.color;
+    return Padding(
+      padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: media.size.height * 0.85),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                constraints: const BoxConstraints(minHeight: 48),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: teamColor.isMulticolor ? null : Color(teamColor.argb),
+                  gradient: teamColor.isMulticolor
+                      ? const LinearGradient(
+                          colors: [
+                            Colors.red,
+                            Colors.orange,
+                            Colors.green,
+                            Colors.blue,
+                          ],
+                        )
+                      : null,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: teamColor.isDark ? Colors.white70 : Colors.black54,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    _TeamColorDot(color: teamColor, size: 18),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l10n.whoScoredTitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: teamColor.isMulticolor
+                              ? theme.colorScheme.onSurface
+                              : teamColor.isDark
+                              ? Colors.white
+                              : Colors.black,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              for (var index = 0; index < widget.team.players.length; index++)
+                _playerOption(
+                  key: ValueKey(
+                    'goal_scorer_${widget.team.id ?? widget.team.number}_'
+                    '${widget.team.playerIdAt(index)}',
+                  ),
+                  name: widget.team.players[index].name,
+                  selected:
+                      _scorerPlayerId == widget.team.playerIdAt(index) &&
+                      !_isOwnGoal,
+                  onTap: () => setState(() {
+                    _scorerPlayerId = widget.team.playerIdAt(index);
+                    _assistPlayerId = null;
+                    _isOwnGoal = false;
+                  }),
+                ),
+              _playerOption(
+                key: ValueKey(
+                  'goal_own_${widget.team.id ?? widget.team.number}',
+                ),
+                name: l10n.ownGoal,
+                selected: _isOwnGoal,
+                onTap: () => setState(() {
+                  _scorerPlayerId = null;
+                  _assistPlayerId = null;
+                  _isOwnGoal = true;
+                }),
+              ),
+              if (_scorerPlayerId != null && !_isOwnGoal) ...[
+                const Divider(),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Text(
+                    l10n.whoAssisted,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                ),
+                _playerOption(
+                  key: ValueKey(
+                    'goal_no_assist_${widget.team.id ?? widget.team.number}',
+                  ),
+                  name: l10n.noAssistant,
+                  selected: _assistPlayerId == null,
+                  onTap: () => setState(() => _assistPlayerId = null),
+                ),
+                for (var index = 0; index < widget.team.players.length; index++)
+                  if (widget.team.playerIdAt(index) != _scorerPlayerId)
+                    _playerOption(
+                      key: ValueKey(
+                        'goal_assist_${widget.team.id ?? widget.team.number}_'
+                        '${widget.team.playerIdAt(index)}',
+                      ),
+                      name: widget.team.players[index].name,
+                      selected:
+                          _assistPlayerId == widget.team.playerIdAt(index),
+                      onTap: () => setState(
+                        () => _assistPlayerId = widget.team.playerIdAt(index),
+                      ),
+                    ),
+              ],
+              const SizedBox(height: 12),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  if (widget.canDelete)
+                    TextButton(
+                      key: const ValueKey('goal_delete_btn'),
+                      onPressed: () => Navigator.pop(
+                        context,
+                        const _GoalEditorResult.deleted(),
+                      ),
+                      child: Text(l10n.deleteGoal),
+                    )
+                  else if (widget.showSkip)
+                    TextButton(
+                      key: const ValueKey('goal_skip_btn'),
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(l10n.skip),
+                    ),
+                  FilledButton(
+                    key: const ValueKey('goal_save_btn'),
+                    onPressed: canSave
+                        ? () => Navigator.pop(
+                            context,
+                            _GoalEditorResult.updated(
+                              widget.goal.copyWith(
+                                scorerPlayerId: _scorerPlayerId,
+                                clearScorer: _isOwnGoal,
+                                assistPlayerId: _assistPlayerId,
+                                clearAssistant:
+                                    _isOwnGoal || _assistPlayerId == null,
+                                isOwnGoal: _isOwnGoal,
+                              ),
+                            ),
+                          )
+                        : null,
+                    child: Text(l10n.save),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _playerOption({
+    required Key key,
+    required String name,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return ListTile(
+      key: key,
+      dense: true,
+      contentPadding: EdgeInsets.zero,
+      leading: _TeamColorDot(color: widget.team.color),
+      title: Text(name, maxLines: 2, overflow: TextOverflow.ellipsis),
+      trailing: selected
+          ? Icon(Icons.check_circle, color: colorScheme.primary)
+          : null,
+      onTap: onTap,
+    );
+  }
+}
+
+class _TeamColorDot extends StatelessWidget {
+  const _TeamColorDot({required this.color, this.size = 14});
+
+  final TeamColor color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: color.isMulticolor ? null : Color(color.argb),
+        gradient: color.isMulticolor
+            ? const LinearGradient(
+                colors: [Colors.red, Colors.orange, Colors.green, Colors.blue],
+              )
+            : null,
+        border: Border.all(
+          color: color.isDark ? Colors.white70 : Colors.black54,
+        ),
       ),
     );
   }

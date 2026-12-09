@@ -105,9 +105,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get field => 'Поле';
 
   @override
-  String get resting => 'Отдыхает';
-
-  @override
   String get games => 'Игры';
 
   @override
@@ -151,6 +148,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get topAssisters => 'Топ-5 ассистентов';
+
+  @override
+  String get showAll => 'Показать всех';
+
+  @override
+  String get close => 'Закрыть';
 
   @override
   String get noPlayerStatistics => 'Пока нет статистики игроков';
@@ -287,4 +290,92 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get resetResultsMessage => 'Результаты и таблица будут сброшены.';
+
+  @override
+  String addGoalTeam(String teamName) {
+    return 'Добавить гол команде $teamName';
+  }
+
+  @override
+  String removeGoalTeam(String teamName) {
+    return 'Убрать гол команды $teamName';
+  }
+
+  @override
+  String teamNumber(int number) {
+    return 'Команда $number';
+  }
+
+  @override
+  String get playedZeroZero => 'Сыграно 0:0';
+
+  @override
+  String get resetPlayed => 'Сброс';
+
+  @override
+  String get whoScoredTitle => 'Кто забил?';
+
+  @override
+  String get skip => 'Пропустить';
+
+  @override
+  String get deleteGoal => 'Удалить гол';
+
+  @override
+  String get goalRemoved => 'Гол удалён';
+
+  @override
+  String get undo => 'Отменить';
+
+  @override
+  String get authorNotSpecified => 'Автор не указан';
+
+  @override
+  String assistLine(String name) {
+    return 'Ассист: $name';
+  }
+
+  @override
+  String gameScoreShare(
+    String game,
+    int number,
+    String teamA,
+    int scoreA,
+    int scoreB,
+    String teamB,
+  ) {
+    return '$game $number: $teamA $scoreA:$scoreB $teamB';
+  }
+
+  @override
+  String goalShareLine(String scorer, String team) {
+    return '⚽ $scorer — $team';
+  }
+
+  @override
+  String goalShareWithAssist(String scorer, String assistant, String team) {
+    return '⚽ $scorer (ассист: $assistant) — $team';
+  }
+
+  @override
+  String standingShareLine(
+    int place,
+    String team,
+    int played,
+    int wins,
+    int draws,
+    int losses,
+    int goalDifference,
+    int points,
+  ) {
+    return '$place. $team · И $played, В $wins, Н $draws, П $losses, РМ $goalDifference, Очки $points';
+  }
+
+  @override
+  String get draw => 'Ничья';
+
+  @override
+  String winner(String team) {
+    return 'Победитель: $team';
+  }
 }

@@ -105,9 +105,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get field => 'Field';
 
   @override
-  String get resting => 'Resting';
-
-  @override
   String get games => 'Games';
 
   @override
@@ -149,6 +146,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get topAssisters => 'Top 5 assisters';
+
+  @override
+  String get showAll => 'Show all';
+
+  @override
+  String get close => 'Close';
 
   @override
   String get noPlayerStatistics => 'No player statistics yet';
@@ -286,4 +289,92 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get resetResultsMessage =>
       'Results and the standings table will be reset.';
+
+  @override
+  String addGoalTeam(String teamName) {
+    return 'Add a goal for $teamName';
+  }
+
+  @override
+  String removeGoalTeam(String teamName) {
+    return 'Remove a goal for $teamName';
+  }
+
+  @override
+  String teamNumber(int number) {
+    return 'Team $number';
+  }
+
+  @override
+  String get playedZeroZero => 'Played 0:0';
+
+  @override
+  String get resetPlayed => 'Reset';
+
+  @override
+  String get whoScoredTitle => 'Who scored?';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get deleteGoal => 'Delete goal';
+
+  @override
+  String get goalRemoved => 'Goal removed';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get authorNotSpecified => 'Author not specified';
+
+  @override
+  String assistLine(String name) {
+    return 'Assist: $name';
+  }
+
+  @override
+  String gameScoreShare(
+    String game,
+    int number,
+    String teamA,
+    int scoreA,
+    int scoreB,
+    String teamB,
+  ) {
+    return '$game $number: $teamA $scoreA:$scoreB $teamB';
+  }
+
+  @override
+  String goalShareLine(String scorer, String team) {
+    return '⚽ $scorer — $team';
+  }
+
+  @override
+  String goalShareWithAssist(String scorer, String assistant, String team) {
+    return '⚽ $scorer (assist: $assistant) — $team';
+  }
+
+  @override
+  String standingShareLine(
+    int place,
+    String team,
+    int played,
+    int wins,
+    int draws,
+    int losses,
+    int goalDifference,
+    int points,
+  ) {
+    return '$place. $team · P $played, W $wins, D $draws, L $losses, GD $goalDifference, Pts $points';
+  }
+
+  @override
+  String get draw => 'Draw';
+
+  @override
+  String winner(String team) {
+    return 'Winner: $team';
+  }
 }

@@ -24,20 +24,20 @@ class StandingsCalculator {
     }
 
     for (final match in matches) {
-      if (!match.isFinished) continue;
+      if (!match.isPlayed) continue;
       final teamA = rows[match.teamA];
       final teamB = rows[match.teamB];
       if (teamA == null || teamB == null) continue;
 
       rows[match.teamA] = _finishedRow(
         teamA,
-        forGoals: match.scoreA!,
-        againstGoals: match.scoreB!,
+        forGoals: match.scoreA,
+        againstGoals: match.scoreB,
       );
       rows[match.teamB] = _finishedRow(
         teamB,
-        forGoals: match.scoreB!,
-        againstGoals: match.scoreA!,
+        forGoals: match.scoreB,
+        againstGoals: match.scoreA,
       );
     }
 
@@ -45,8 +45,7 @@ class StandingsCalculator {
       ..sort((a, b) {
         final points = b.points.compareTo(a.points);
         if (points != 0) return points;
-        final goalDifference =
-            b.goalDifference.compareTo(a.goalDifference);
+        final goalDifference = b.goalDifference.compareTo(a.goalDifference);
         if (goalDifference != 0) return goalDifference;
         final goalsFor = b.goalsFor.compareTo(a.goalsFor);
         if (goalsFor != 0) return goalsFor;
@@ -75,8 +74,11 @@ class StandingsCalculator {
     required int forGoals,
     required int againstGoals,
   }) {
-    final resultPoints =
-        forGoals > againstGoals ? 3 : forGoals == againstGoals ? 1 : 0;
+    final resultPoints = forGoals > againstGoals
+        ? 3
+        : forGoals == againstGoals
+        ? 1
+        : 0;
     return StandingRow(
       teamId: row.teamId,
       place: row.place,

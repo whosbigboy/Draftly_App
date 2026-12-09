@@ -32,7 +32,6 @@
   "share": "Поделиться",
   "game": "Игра",
   "field": "Поле",
-  "resting": "Отдыхает",
   "games": "Игры",
   "standings": "Таблица",
   "rosters": "Составы",
@@ -58,6 +57,8 @@
   "gamesPlayed": "Игр",
   "topScorers": "Топ-5 бомбардиров",
   "topAssisters": "Топ-5 ассистентов",
+  "showAll": "Показать всех",
+  "close": "Закрыть",
   "noPlayerStatistics": "Пока нет статистики игроков",
   "goalsAndAssists": "Голы и ассисты",
   "whoScored": "Кто забил",
@@ -139,5 +140,131 @@
   "scheduleLoadError": "Не удалось загрузить расписания",
   "retry": "Повторить",
   "resetResultsTitle": "Сбросить результаты?",
-  "resetResultsMessage": "Результаты и таблица будут сброшены."
+  "resetResultsMessage": "Результаты и таблица будут сброшены.",
+  "addGoalTeam": "Добавить гол команде {teamName}",
+  "@addGoalTeam": {
+    "placeholders": {
+      "teamName": {
+        "type": "String"
+      }
+    }
+  },
+  "removeGoalTeam": "Убрать гол команды {teamName}",
+  "@removeGoalTeam": {
+    "placeholders": {
+      "teamName": {
+        "type": "String"
+      }
+    }
+  },
+  "teamNumber": "Команда {number}",
+  "@teamNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "playedZeroZero": "Сыграно 0:0",
+  "resetPlayed": "Сброс",
+  "whoScoredTitle": "Кто забил?",
+  "skip": "Пропустить",
+  "deleteGoal": "Удалить гол",
+  "goalRemoved": "Гол удалён",
+  "undo": "Отменить",
+  "authorNotSpecified": "Автор не указан",
+  "assistLine": "Ассист: {name}",
+  "@assistLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gameScoreShare": "{game} {number}: {teamA} {scoreA}:{scoreB} {teamB}",
+  "@gameScoreShare": {
+    "placeholders": {
+      "game": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      },
+      "teamA": {
+        "type": "String"
+      },
+      "scoreA": {
+        "type": "int"
+      },
+      "scoreB": {
+        "type": "int"
+      },
+      "teamB": {
+        "type": "String"
+      }
+    }
+  },
+  "goalShareLine": "⚽ {scorer} — {team}",
+  "@goalShareLine": {
+    "placeholders": {
+      "scorer": {
+        "type": "String"
+      },
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "goalShareWithAssist": "⚽ {scorer} (ассист: {assistant}) — {team}",
+  "@goalShareWithAssist": {
+    "placeholders": {
+      "scorer": {
+        "type": "String"
+      },
+      "assistant": {
+        "type": "String"
+      },
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "standingShareLine": "{place}. {team} · И {played}, В {wins}, Н {draws}, П {losses}, РМ {goalDifference}, Очки {points}",
+  "@standingShareLine": {
+    "placeholders": {
+      "place": {
+        "type": "int"
+      },
+      "team": {
+        "type": "String"
+      },
+      "played": {
+        "type": "int"
+      },
+      "wins": {
+        "type": "int"
+      },
+      "draws": {
+        "type": "int"
+      },
+      "losses": {
+        "type": "int"
+      },
+      "goalDifference": {
+        "type": "int"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "draw": "Ничья",
+  "winner": "Победитель: {team}",
+  "@winner": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  }
 }

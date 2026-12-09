@@ -35,7 +35,8 @@ void main() {
       expect(decoded.matches.map((entry) => entry.fieldNumber), [1, 2]);
       expect(decoded.matches.first.match.scoreA, 4);
       expect(decoded.matches.first.match.scoreB, 2);
-      expect(decoded.matches.first.match.goals, hasLength(2));
+      expect(decoded.matches.first.match.goals, hasLength(6));
+      expect(decoded.matches.first.match.isPlayed, isTrue);
       expect(
         decoded.matches.first.match.goals.first.scorerPlayerId,
         'player-a',
@@ -44,9 +45,19 @@ void main() {
         decoded.matches.first.match.goals.first.assistantPlayerId,
         'player-b',
       );
-      expect(decoded.matches.first.match.goals.last.isOwnGoal, isTrue);
-      expect(decoded.matches.last.match.scoreA, isNull);
-      expect(decoded.matches.last.match.scoreB, isNull);
+      expect(decoded.matches.first.match.goals[1].isOwnGoal, isTrue);
+      expect(decoded.matches.last.match.scoreA, 0);
+      expect(decoded.matches.last.match.scoreB, 0);
+      expect(decoded.matches.last.match.isPlayed, isFalse);
+
+      final serializedMatch =
+          ((original.toJson()['matches'] as List).first as Map)['match'] as Map;
+      expect(serializedMatch.containsKey('scoreA'), isFalse);
+      expect(serializedMatch.containsKey('scoreB'), isFalse);
+      expect(serializedMatch['isPlayed'], isTrue);
+      final serializedGoal = (serializedMatch['goals'] as List).first as Map;
+      expect(serializedGoal['assistPlayerId'], 'player-b');
+      expect(serializedGoal.containsKey('assistantPlayerId'), isFalse);
 
       final schedule = decoded.toSchedule();
       expect(schedule.slots.first.matches.length, 2);
@@ -64,15 +75,39 @@ void main() {
 
   test('loads legacy match JSON with no goal events', () {
     final json = _schedule().toJson();
+    json['schemaVersion'] = 1;
     final matches = json['matches'] as List<Map<String, Object?>>;
     final match = matches.first['match'] as Map<String, Object?>;
+    match['scoreA'] = 4;
+    match['scoreB'] = 2;
+    match.remove('isPlayed');
     match.remove('goals');
 
     final decoded = SavedSchedule.fromJson(json);
 
     expect(decoded.matches.first.match.scoreA, 4);
     expect(decoded.matches.first.match.scoreB, 2);
-    expect(decoded.matches.first.match.goals, isEmpty);
+    expect(decoded.matches.first.match.goals, hasLength(6));
+    expect(decoded.matches.first.match.isPlayed, isTrue);
+    expect(decoded.matches.first.match.toJson().containsKey('scoreA'), isFalse);
+  });
+
+  test('unplayed legacy score is migrated to goals without marking played', () {
+    final json = _schedule().toJson();
+    json['schemaVersion'] = 1;
+    final matches = json['matches'] as List<Map<String, Object?>>;
+    final match = matches.last['match'] as Map<String, Object?>;
+    match
+      ..remove('isPlayed')
+      ..remove('goals')
+      ..['scoreA'] = 2
+      ..['scoreB'] = null;
+
+    final decoded = SavedSchedule.fromJson(json).matches.last.match;
+
+    expect((decoded.scoreA, decoded.scoreB), (2, 0));
+    expect(decoded.isPlayed, isFalse);
+    expect(decoded.goals, hasLength(2));
   });
 }
 
@@ -116,15 +151,19 @@ SavedSchedule _schedule({
           id: 5,
           teamA: 10,
           teamB: 20,
-          scoreA: 4,
-          scoreB: 2,
+          isPlayed: true,
           goals: [
             MatchGoal(
               teamId: 10,
               scorerPlayerId: 'player-a',
               assistantPlayerId: 'player-b',
+              order: 1,
             ),
-            MatchGoal(teamId: 20, isOwnGoal: true),
+            MatchGoal(teamId: 20, isOwnGoal: true, order: 2),
+            MatchGoal(teamId: 10, order: 3),
+            MatchGoal(teamId: 10, order: 4),
+            MatchGoal(teamId: 10, order: 5),
+            MatchGoal(teamId: 20, order: 6),
           ],
         ),
       ),
