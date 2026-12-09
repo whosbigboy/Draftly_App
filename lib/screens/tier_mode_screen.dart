@@ -8,6 +8,7 @@ import '../models/player.dart';
 import '../models/tier_list.dart';
 import '../services/text_players_parser.dart';
 import '../services/tiers_file_parser.dart';
+import '../widgets/tier_split_controls.dart';
 import 'result_screen.dart';
 import 'tier_editor_screen.dart';
 
@@ -279,48 +280,14 @@ class _TierModeScreenState extends State<TierModeScreen> {
               }
             }),
           ),
-          const SizedBox(height: 8),
-          Text('Вес тиров', style: Theme.of(context).textTheme.titleMedium),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (var index = 0; index < 5; index++)
-                SizedBox(
-                  width: 52,
-                  child: TextField(
-                    controller: _weightControllers[index],
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(labelText: '${index + 1}'),
-                  ),
-                ),
-            ],
-          ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: _resetWeights,
-              child: const Text('Сбросить веса'),
-            ),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _teamsController,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Количество команд',
-              border: OutlineInputBorder(),
-            ),
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Выровнять количество игроков'),
-            value: _balanceCount,
-            onChanged: (value) => setState(() => _balanceCount = value),
-          ),
-          FilledButton.icon(
-            onPressed: _split,
-            icon: const Icon(Icons.balance),
-            label: const Text('Разделить по силе'),
+          TierSplitControls(
+            weightControllers: _weightControllers,
+            teamCountController: _teamsController,
+            balanceCount: _balanceCount,
+            onBalanceCountChanged: (value) =>
+                setState(() => _balanceCount = value),
+            onResetWeights: _resetWeights,
+            onSplit: _split,
           ),
         ],
       ),
