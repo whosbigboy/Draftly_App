@@ -1,6 +1,5 @@
-import 'package:flutter_test/flutter_test.dart';
-
 import 'package:draftly_app/services/text_players_parser.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   const parser = TextPlayersParser();

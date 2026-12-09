@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/player.dart';
@@ -19,10 +19,11 @@ class TierModeScreen extends StatefulWidget {
 }
 
 class _TierModeScreenState extends State<TierModeScreen> {
-  final _tierControllers =
-      List.generate(5, (_) => TextEditingController());
-  final _weightControllers =
-      List.generate(5, (index) => TextEditingController(text: '${index + 1}'));
+  final _tierControllers = List.generate(5, (_) => TextEditingController());
+  final _weightControllers = List.generate(
+    5,
+    (index) => TextEditingController(text: '${index + 1}'),
+  );
   final _teamsController = TextEditingController(text: '2');
   final _parser = const TextPlayersParser();
   bool _balanceCount = true;
@@ -68,12 +69,13 @@ class _TierModeScreenState extends State<TierModeScreen> {
     final weights = <int, int>{};
     for (var index = 0; index < 5; index++) {
       tiers[index + 1] = _importedTiers == null
-          ? _parser.parse(_tierControllers[index].text)
-              .map((player) => player.copyWith(tier: index + 1))
-              .toList()
+          ? _parser
+                .parse(_tierControllers[index].text)
+                .map((player) => player.copyWith(tier: index + 1))
+                .toList()
           : _importedTiers![index + 1]!
-              .where((player) => _selectedPlayers.contains(player.name))
-              .toList();
+                .where((player) => _selectedPlayers.contains(player.name))
+                .toList();
       final weight = int.tryParse(_weightControllers[index].text.trim());
       if (weight == null || weight < 0) {
         _error('Вес каждого тира должен быть неотрицательным числом.');
@@ -114,7 +116,9 @@ class _TierModeScreenState extends State<TierModeScreen> {
   }
 
   void _error(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _saveWeights() async {
@@ -138,7 +142,10 @@ class _TierModeScreenState extends State<TierModeScreen> {
 
   Future<void> _importTiers() async {
     try {
-      final result = await FilePicker.pickFiles(type: FileType.any, withData: true);
+      final result = await FilePicker.pickFiles(
+        type: FileType.any,
+        withData: true,
+      );
       final file = result?.files.single;
       if (file == null || file.bytes == null) {
         return;
@@ -257,10 +264,8 @@ class _TierModeScreenState extends State<TierModeScreen> {
           TierEditor(
             controllers: _tierControllers,
             importedTiers: _importedTiers?.map(
-              (tier, players) => MapEntry(
-                tier,
-                players.map((player) => player.name).toList(),
-              ),
+              (tier, players) =>
+                  MapEntry(tier, players.map((player) => player.name).toList()),
             ),
             selectedPlayers: _selectedPlayers,
             editingTiers: _editingTiers,

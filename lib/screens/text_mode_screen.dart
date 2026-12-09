@@ -55,8 +55,11 @@ class _TextModeScreenState extends State<TextModeScreen> {
         return;
       }
       final selected = result.files.single;
-      final bytes = selected.bytes ??
-          (selected.path == null ? null : await File(selected.path!).readAsBytes());
+      final bytes =
+          selected.bytes ??
+          (selected.path == null
+              ? null
+              : await File(selected.path!).readAsBytes());
       if (bytes == null) {
         throw const FormatException('Не удалось прочитать файл.');
       }
@@ -64,7 +67,9 @@ class _TextModeScreenState extends State<TextModeScreen> {
       if (text.startsWith('\uFEFF')) {
         text = text.substring(1);
       }
-      _playersController.text = text.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+      _playersController.text = text
+          .replaceAll('\r\n', '\n')
+          .replaceAll('\r', '\n');
       if (selected.path != null) {
         final preferences = await SharedPreferences.getInstance();
         await preferences.setString('last_text_file_path', selected.path!);
@@ -94,8 +99,9 @@ class _TextModeScreenState extends State<TextModeScreen> {
       if (text.startsWith('\uFEFF')) text = text.substring(1);
       if (mounted) {
         setState(() {
-          _playersController.text =
-              text.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+          _playersController.text = text
+              .replaceAll('\r\n', '\n')
+              .replaceAll('\r', '\n');
         });
       }
     } on Object {
@@ -134,7 +140,9 @@ class _TextModeScreenState extends State<TextModeScreen> {
 
   void _showError(String message) {
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -152,7 +160,8 @@ class _TextModeScreenState extends State<TextModeScreen> {
             onChanged: (_) => setState(() {}),
             decoration: const InputDecoration(
               labelText: 'Список игроков',
-              hintText: 'Один игрок на строку\nМожно использовать запятые и точку с запятой',
+              hintText:
+                  'Один игрок на строку\nМожно использовать запятые и точку с запятой',
               border: OutlineInputBorder(),
               alignLabelWithHint: true,
             ),

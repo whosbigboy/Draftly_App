@@ -1,9 +1,8 @@
 import 'dart:math';
 
-import 'package:flutter_test/flutter_test.dart';
-
 import 'package:draftly_app/models/player.dart';
 import 'package:draftly_app/services/team_splitter.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 List<Player> players(int count) {
   return List.generate(count, (index) => Player(name: 'Игрок ${index + 1}'));

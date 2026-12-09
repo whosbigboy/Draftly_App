@@ -66,8 +66,9 @@ class TeamColorPicker extends StatelessWidget {
                                     ],
                                   )
                                 : null,
-                            color:
-                                color.isMulticolor ? null : Color(color.argb),
+                            color: color.isMulticolor
+                                ? null
+                                : Color(color.argb),
                             border: Border.all(
                               color: Theme.of(context).colorScheme.outline,
                             ),
@@ -75,7 +76,9 @@ class TeamColorPicker extends StatelessWidget {
                           child: isOccupied
                               ? Icon(
                                   Icons.swap_horiz,
-                                  color: color.isDark ? Colors.white : Colors.black,
+                                  color: color.isDark
+                                      ? Colors.white
+                                      : Colors.black,
                                 )
                               : null,
                         ),

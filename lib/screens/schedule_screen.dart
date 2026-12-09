@@ -13,9 +13,9 @@ import '../models/schedule.dart';
 import '../models/schedule_settings.dart';
 import '../models/team.dart';
 import '../models/team_color.dart';
+import '../services/player_statistics_calculator.dart';
 import '../services/saved_schedule_repository.dart';
 import '../services/schedule_generator.dart';
-import '../services/player_statistics_calculator.dart';
 import '../services/standings_calculator.dart';
 import '../state/match_scores_provider.dart';
 import '../state/saved_schedules_provider.dart';
@@ -932,7 +932,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
                 children: [
                   TableRow(
                     children: [
-                      Text('#', textAlign: TextAlign.center),
+                      const Text('#', textAlign: TextAlign.center),
                       Text(locale == 'ru' ? 'Команда' : 'Team'),
                       Text(
                         locale == 'ru' ? 'И' : 'P',

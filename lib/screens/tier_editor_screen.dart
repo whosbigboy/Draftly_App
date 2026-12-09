@@ -93,34 +93,33 @@ class TierEditor extends StatelessWidget {
                               contentPadding: EdgeInsets.zero,
                               value: selectedPlayers.contains(name),
                               title: Text(name),
-                              onChanged: (_) =>
-                                  onSelectionChanged?.call(name),
+                              onChanged: (_) => onSelectionChanged?.call(name),
                             ),
                     ),
-                    if (editingTiers.contains(index + 1))
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              controller: addControllers?[index],
-                              decoration: const InputDecoration(
-                                hintText: 'Имя нового игрока',
-                                isDense: true,
-                              ),
-                              onSubmitted: (name) =>
-                                  onAddPlayer?.call(index + 1, name),
+                  if (editingTiers.contains(index + 1))
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: addControllers?[index],
+                            decoration: const InputDecoration(
+                              hintText: 'Имя нового игрока',
+                              isDense: true,
                             ),
+                            onSubmitted: (name) =>
+                                onAddPlayer?.call(index + 1, name),
                           ),
-                          IconButton(
-                            tooltip: 'Добавить игрока',
-                            icon: const Icon(Icons.add_circle),
-                            onPressed: () => onAddPlayer?.call(
-                              index + 1,
-                              addControllers?[index].text ?? '',
-                            ),
+                        ),
+                        IconButton(
+                          tooltip: 'Добавить игрока',
+                          icon: const Icon(Icons.add_circle),
+                          onPressed: () => onAddPlayer?.call(
+                            index + 1,
+                            addControllers?[index].text ?? '',
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
+                    ),
                 ],
               ),
             ),

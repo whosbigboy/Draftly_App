@@ -1,9 +1,8 @@
 import 'dart:math';
 
-import 'package:flutter_test/flutter_test.dart';
-
 import 'package:draftly_app/models/schedule_settings.dart';
 import 'package:draftly_app/services/schedule_generator.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   void verify(List<int> teamIds, int rounds, int fields) {
@@ -11,13 +10,9 @@ void main() {
       random: Random(42),
       restarts: 4,
       iterations: 150,
-    ).generate(
-      teamIds,
-      ScheduleSettings(rounds: rounds, fieldCount: fields),
-    );
+    ).generate(teamIds, ScheduleSettings(rounds: rounds, fieldCount: fields));
 
-    final allMatches =
-        schedule.slots.expand((slot) => slot.matches).toList();
+    final allMatches = schedule.slots.expand((slot) => slot.matches).toList();
     final pairCounts = <String, int>{};
     for (final match in allMatches) {
       expect(match.valid, isTrue);
@@ -42,15 +37,13 @@ void main() {
       expect(slot.matches.length, lessThanOrEqualTo(fields));
     }
 
-    final matchCounts = <int, int>{
-      for (final id in teamIds) id: 0,
-    };
+    final matchCounts = <int, int>{for (final id in teamIds) id: 0};
     for (final match in allMatches) {
       matchCounts[match.teamA] = matchCounts[match.teamA]! + 1;
       matchCounts[match.teamB] = matchCounts[match.teamB]! + 1;
     }
-    final countSpread = matchCounts.values.reduce(max) -
-        matchCounts.values.reduce(min);
+    final countSpread =
+        matchCounts.values.reduce(max) - matchCounts.values.reduce(min);
     expect(countSpread, teamIds.length.isOdd ? lessThanOrEqualTo(1) : 0);
 
     if (fields == 1 && teamIds.length >= 5) {
@@ -67,20 +60,20 @@ void main() {
   test('generates 1-3 rounds for 2-6 teams', () {
     for (var count = 2; count <= 6; count++) {
       for (var rounds = 1; rounds <= 3; rounds++) {
-        verify(
-          List.generate(count, (index) => index + 1),
-          rounds,
-          1,
-        );
+        verify(List.generate(count, (index) => index + 1), rounds, 1);
       }
     }
   });
 
   test('uses multiple fields without duplicate teams in a slot', () {
-    final schedule = ScheduleGenerator(random: Random(7)).generate(
-      [1, 2, 3, 4, 5, 6],
-      const ScheduleSettings(rounds: 2, fieldCount: 3),
-    );
+    final schedule = ScheduleGenerator(random: Random(7)).generate([
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+    ], const ScheduleSettings(rounds: 2, fieldCount: 3));
     for (final slot in schedule.slots) {
       final ids = slot.matches.expand((match) => [match.teamA, match.teamB]);
       expect(ids.toSet().length, ids.length);
@@ -88,37 +81,37 @@ void main() {
   });
 
   test('is deterministic with a given seed', () {
-    final first = ScheduleGenerator(random: Random(123), restarts: 3, iterations: 100)
-        .generate(
-      [1, 2, 3, 4],
-      const ScheduleSettings(rounds: 2, fieldCount: 1),
-    );
-    final second =
-        ScheduleGenerator(random: Random(123), restarts: 3, iterations: 100)
-            .generate(
-      [1, 2, 3, 4],
-      const ScheduleSettings(rounds: 2, fieldCount: 1),
-    );
+    final first = ScheduleGenerator(
+      random: Random(123),
+      restarts: 3,
+      iterations: 100,
+    ).generate([1, 2, 3, 4], const ScheduleSettings(rounds: 2, fieldCount: 1));
+    final second = ScheduleGenerator(
+      random: Random(123),
+      restarts: 3,
+      iterations: 100,
+    ).generate([1, 2, 3, 4], const ScheduleSettings(rounds: 2, fieldCount: 1));
     expect(
       first.slots
-          .map((slot) => slot.matches
-              .map((match) => '${match.teamA}-${match.teamB}')
-              .join(','))
+          .map(
+            (slot) => slot.matches
+                .map((match) => '${match.teamA}-${match.teamB}')
+                .join(','),
+          )
           .join('|'),
       second.slots
-          .map((slot) => slot.matches
-              .map((match) => '${match.teamA}-${match.teamB}')
-              .join(','))
+          .map(
+            (slot) => slot.matches
+                .map((match) => '${match.teamA}-${match.teamB}')
+                .join(','),
+          )
           .join('|'),
     );
   });
 
   test('rejects fewer than two teams', () {
     expect(
-      () => ScheduleGenerator().generate(
-        [1],
-        const ScheduleSettings(),
-      ),
+      () => ScheduleGenerator().generate([1], const ScheduleSettings()),
       throwsArgumentError,
     );
   });

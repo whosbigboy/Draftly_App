@@ -1,26 +1,21 @@
-import 'package:flutter_test/flutter_test.dart';
-
 import 'package:draftly_app/models/team.dart';
 import 'package:draftly_app/models/team_color.dart';
 import 'package:draftly_app/services/team_name_validator.dart';
 import 'package:draftly_app/services/team_presentation.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('normalizes team names and rejects duplicates', () {
     const validator = TeamNameValidator();
 
     expect(
-      validator.validate(
-        value: '  Тигры   года  ',
-        existingNames: const ['Лисы'],
-      ).normalized,
+      validator
+          .validate(value: '  Тигры   года  ', existingNames: const ['Лисы'])
+          .normalized,
       'Тигры года',
     );
     expect(
-      validator.validate(
-        value: 'Тигры',
-        existingNames: const ['тиГРы'],
-      ).error,
+      validator.validate(value: 'Тигры', existingNames: const ['тиГРы']).error,
       isNotNull,
     );
   });
@@ -29,17 +24,11 @@ void main() {
     const validator = TeamNameValidator();
 
     expect(
-      validator.validate(
-        value: '',
-        existingNames: const [],
-      ).error,
+      validator.validate(value: '', existingNames: const []).error,
       isNotNull,
     );
     expect(
-      validator.validate(
-        value: 'A' * 25,
-        existingNames: const [],
-      ).error,
+      validator.validate(value: 'A' * 25, existingNames: const []).error,
       'Максимум 24 символов',
     );
   });

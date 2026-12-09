@@ -24,9 +24,7 @@ class TeamNameValidator {
       return const TeamNameValidation(error: 'Название не может быть пустым');
     }
     if (normalized.runes.length > maxLength) {
-      return TeamNameValidation(
-        error: 'Максимум $maxLength символов',
-      );
+      return const TeamNameValidation(error: 'Максимум $maxLength символов');
     }
 
     final duplicate = existingNames.any((name) {
@@ -41,8 +39,7 @@ class TeamNameValidator {
     }
 
     for (final rune in normalized.runes) {
-      final isLatin = (rune >= 65 && rune <= 90) ||
-          (rune >= 97 && rune <= 122);
+      final isLatin = (rune >= 65 && rune <= 90) || (rune >= 97 && rune <= 122);
       final isCyrillic = (rune >= 0x0400 && rune <= 0x04FF);
       final isDigit = rune >= 48 && rune <= 57;
       final isSpace = rune == 32;

@@ -1,6 +1,5 @@
-import 'package:flutter_test/flutter_test.dart';
-
 import 'package:draftly_app/app.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets('shows Draftly modes', (WidgetTester tester) async {

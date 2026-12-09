@@ -5,14 +5,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/player.dart';
 import '../models/split_result.dart';
-import '../services/team_splitter.dart';
-import '../services/tier_splitter.dart';
 import '../models/team.dart';
 import '../models/team_color.dart';
 import '../services/team_presentation.dart';
+import '../services/team_splitter.dart';
+import '../services/tier_splitter.dart';
+import '../widgets/schedule_settings_dialog.dart';
 import '../widgets/team_color_picker.dart';
 import '../widgets/team_rename_dialog.dart';
-import '../widgets/schedule_settings_dialog.dart';
 import 'schedule_screen.dart';
 
 class ResultScreen extends StatefulWidget {
@@ -58,8 +58,7 @@ class _ResultScreenState extends State<ResultScreen> {
 
   Future<void> _loadNameSetting() async {
     final preferences = await SharedPreferences.getInstance();
-    final nameByColor =
-        preferences.getBool('name_teams_by_color') ?? false;
+    final nameByColor = preferences.getBool('name_teams_by_color') ?? false;
     if (!mounted) return;
     setState(() {
       _nameByColor = nameByColor;
@@ -69,17 +68,15 @@ class _ResultScreenState extends State<ResultScreen> {
 
   SplitResult _applyPresentation(SplitResult result) {
     final locale = Localizations.localeOf(context).languageCode;
-    final previous = {
-      for (final team in _result.teams) team.number: team,
-    };
+    final previous = {for (final team in _result.teams) team.number: team};
     final teams = result.teams.map((team) {
       final old = previous[team.number];
-      final color = old?.color ??
-          TeamColorData.defaultOrder[
-              team.number <= TeamColorData.defaultOrder.length
-                  ? team.number - 1
-                  : (team.number - 1) %
-                      TeamColorData.defaultOrder.length];
+      final color =
+          old?.color ??
+          TeamColorData.defaultOrder[team.number <=
+                  TeamColorData.defaultOrder.length
+              ? team.number - 1
+              : (team.number - 1) % TeamColorData.defaultOrder.length];
       final customName = old?.isCustomName ?? false;
       final name = customName
           ? old?.name ?? team.name
@@ -167,10 +164,7 @@ class _ResultScreenState extends State<ResultScreen> {
     setState(() {
       final teams = _result.teams.map((item) {
         if (item.number != team.number) return item;
-        return item.copyWith(
-          name: name,
-          isCustomName: name != defaultName,
-        );
+        return item.copyWith(name: name, isCustomName: name != defaultName);
       }).toList();
       _result = _result.copyWith(teams: teams);
     });
@@ -198,8 +192,9 @@ class _ResultScreenState extends State<ResultScreen> {
                           number: item.number,
                           color: team.color,
                           nameByColor: _nameByColor,
-                          languageCode:
-                              Localizations.localeOf(context).languageCode,
+                          languageCode: Localizations.localeOf(
+                            context,
+                          ).languageCode,
                         ),
                 );
               }
@@ -212,8 +207,9 @@ class _ResultScreenState extends State<ResultScreen> {
                           number: item.number,
                           color: color,
                           nameByColor: _nameByColor,
-                          languageCode:
-                              Localizations.localeOf(context).languageCode,
+                          languageCode: Localizations.localeOf(
+                            context,
+                          ).languageCode,
                         ),
                 );
               }
@@ -228,9 +224,9 @@ class _ResultScreenState extends State<ResultScreen> {
 
   void _copy() {
     Clipboard.setData(ClipboardData(text: _asText()));
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Результат скопирован')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Результат скопирован')));
   }
 
   Future<void> _share() async {
@@ -243,8 +239,16 @@ class _ResultScreenState extends State<ResultScreen> {
       appBar: AppBar(
         title: const Text('Результат'),
         actions: [
-          IconButton(onPressed: _copy, tooltip: 'Копировать', icon: const Icon(Icons.copy)),
-          IconButton(onPressed: _share, tooltip: 'Поделиться', icon: const Icon(Icons.share)),
+          IconButton(
+            onPressed: _copy,
+            tooltip: 'Копировать',
+            icon: const Icon(Icons.copy),
+          ),
+          IconButton(
+            onPressed: _share,
+            tooltip: 'Поделиться',
+            icon: const Icon(Icons.share),
+          ),
         ],
       ),
       body: ListView(
@@ -326,13 +330,10 @@ class _ResultScreenState extends State<ResultScreen> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              team.name ??
-                                  'Команда ${team.number}',
+                              team.name ?? 'Команда ${team.number}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleLarge
+                              style: Theme.of(context).textTheme.titleLarge
                                   ?.copyWith(
                                     color: team.color.isDark
                                         ? Colors.white
@@ -359,7 +360,9 @@ class _ResultScreenState extends State<ResultScreen> {
                         dense: true,
                         contentPadding: EdgeInsets.zero,
                         leading: CircleAvatar(
-                          child: Text(player.tier?.toString() ?? '${team.number}'),
+                          child: Text(
+                            player.tier?.toString() ?? '${team.number}',
+                          ),
                         ),
                         title: Text(player.name),
                       ),
@@ -374,9 +377,11 @@ class _ResultScreenState extends State<ResultScreen> {
           ),
           const SizedBox(height: 8),
           Center(
-            child: Text(widget.weights == null
-                ? 'Разница: ${_result.difference} игрока'
-                : 'Разница силы: ${_result.strengthDifference}'),
+            child: Text(
+              widget.weights == null
+                  ? 'Разница: ${_result.difference} игрока'
+                  : 'Разница силы: ${_result.strengthDifference}',
+            ),
           ),
           const SizedBox(height: 16),
           FilledButton.icon(
