@@ -9,6 +9,41 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get language => 'Language';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get systemDefault => 'System default';
+
+  @override
+  String get lightTheme => 'Light';
+
+  @override
+  String get darkTheme => 'Dark';
+
+  @override
+  String get homeTitle => 'Fairly split players into teams';
+
+  @override
+  String get homeSubtitle =>
+      'Choose a mode, add players, and get randomized teams.';
+
+  @override
+  String get enterPlayers => 'Enter players';
+
+  @override
+  String get enterPlayersDescription =>
+      'Enter names manually or import a .txt list.';
+
+  @override
+  String get tierList => 'Tier list';
+
+  @override
+  String get tierListDescription => 'Balance teams using player skill ratings.';
+
+  @override
   String get team => 'Team';
 
   @override

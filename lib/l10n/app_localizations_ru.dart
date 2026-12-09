@@ -9,6 +9,42 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get language => 'Язык';
+
+  @override
+  String get theme => 'Тема';
+
+  @override
+  String get systemDefault => 'Как в системе';
+
+  @override
+  String get lightTheme => 'Светлая';
+
+  @override
+  String get darkTheme => 'Тёмная';
+
+  @override
+  String get homeTitle => 'Честно делите игроков на команды';
+
+  @override
+  String get homeSubtitle =>
+      'Выберите режим, добавьте игроков и получите случайные команды.';
+
+  @override
+  String get enterPlayers => 'Ввести игроков';
+
+  @override
+  String get enterPlayersDescription =>
+      'Введите имена вручную или загрузите список из .txt.';
+
+  @override
+  String get tierList => 'Тир-лист';
+
+  @override
+  String get tierListDescription =>
+      'Балансируйте команды с учётом силы игроков.';
+
+  @override
   String get team => 'Команда';
 
   @override

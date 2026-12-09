@@ -98,6 +98,72 @@ abstract class AppLocalizations {
     Locale('ru'),
   ];
 
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// No description provided for @systemDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get systemDefault;
+
+  /// No description provided for @lightTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get lightTheme;
+
+  /// No description provided for @darkTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get darkTheme;
+
+  /// No description provided for @homeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fairly split players into teams'**
+  String get homeTitle;
+
+  /// No description provided for @homeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a mode, add players, and get randomized teams.'**
+  String get homeSubtitle;
+
+  /// No description provided for @enterPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter players'**
+  String get enterPlayers;
+
+  /// No description provided for @enterPlayersDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter names manually or import a .txt list.'**
+  String get enterPlayersDescription;
+
+  /// No description provided for @tierList.
+  ///
+  /// In en, this message translates to:
+  /// **'Tier list'**
+  String get tierList;
+
+  /// No description provided for @tierListDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance teams using player skill ratings.'**
+  String get tierListDescription;
+
   /// No description provided for @team.
   ///
   /// In en, this message translates to:
