@@ -10,6 +10,7 @@ import '../models/team_color.dart';
 import '../services/team_presentation.dart';
 import '../services/team_splitter.dart';
 import '../services/tier_splitter.dart';
+import '../widgets/result_team_card.dart';
 import '../widgets/schedule_settings_dialog.dart';
 import '../widgets/team_color_picker.dart';
 import '../widgets/team_rename_dialog.dart';
@@ -265,114 +266,11 @@ class _ResultScreenState extends State<ResultScreen> {
             onChanged: _setNameByColor,
           ),
           ..._result.teams.map(
-            (team) => Card(
-              clipBehavior: Clip.antiAlias,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        gradient: team.color.isMulticolor
-                            ? const LinearGradient(
-                                colors: [
-                                  Colors.red,
-                                  Colors.orange,
-                                  Colors.yellow,
-                                  Colors.green,
-                                  Colors.blue,
-                                  Colors.purple,
-                                ],
-                              )
-                            : null,
-                        color: team.color.isMulticolor
-                            ? null
-                            : Color(team.color.argb),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      child: Row(
-                        children: [
-                          InkWell(
-                            onTap: () => _openColorPicker(team),
-                            borderRadius: BorderRadius.circular(18),
-                            child: Container(
-                              width: 28,
-                              height: 28,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: team.color.isMulticolor
-                                    ? const LinearGradient(
-                                        colors: [
-                                          Colors.red,
-                                          Colors.orange,
-                                          Colors.green,
-                                          Colors.blue,
-                                        ],
-                                      )
-                                    : null,
-                                color: team.color.isMulticolor
-                                    ? null
-                                    : Color(team.color.argb),
-                                border: Border.all(
-                                  color: team.color.isDark
-                                      ? Colors.white
-                                      : Colors.black,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              team.name ?? 'Команда ${team.number}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.titleLarge
-                                  ?.copyWith(
-                                    color: team.color.isDark
-                                        ? Colors.white
-                                        : Colors.black,
-                                  ),
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: 'Переименовать',
-                            onPressed: () => _openRename(team),
-                            icon: Icon(
-                              Icons.edit,
-                              color: team.color.isDark
-                                  ? Colors.white
-                                  : Colors.black,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Divider(),
-                    ...team.players.map(
-                      (player) => ListTile(
-                        dense: true,
-                        contentPadding: EdgeInsets.zero,
-                        leading: CircleAvatar(
-                          child: Text(
-                            player.tier?.toString() ?? '${team.number}',
-                          ),
-                        ),
-                        title: Text(player.name),
-                      ),
-                    ),
-                    Text('Игроков: ${team.playerCount}'),
-                    if (widget.weights != null)
-                      Text('Сумма силы: ${team.strength}'),
-                  ],
-                ),
-              ),
+            (team) => ResultTeamCard(
+              team: team,
+              showStrength: widget.weights != null,
+              onColorPressed: () => _openColorPicker(team),
+              onRenamePressed: () => _openRename(team),
             ),
           ),
           const SizedBox(height: 8),
