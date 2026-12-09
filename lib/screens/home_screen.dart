@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_localizations.dart';
+import '../state/app_settings_provider.dart';
+import '../state/app_version_provider.dart';
 import '../state/saved_schedules_provider.dart';
-import 'saved_schedules/saved_schedules_screen.dart';
+import 'saved_schedules_screen.dart';
 import 'text_mode_screen.dart';
 import 'tier_mode_screen.dart';
 
@@ -13,25 +17,87 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final savedSchedules = ref.watch(savedSchedulesProvider);
+    final settings = ref.watch(appSettingsProvider);
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Draftly')),
+      appBar: AppBar(
+        title: const Text('Draftly'),
+        actions: [
+          Semantics(
+            button: true,
+            label: l10n.language,
+            child: PopupMenuButton<AppLocalePreference>(
+              key: const ValueKey('home_language_button'),
+              tooltip: l10n.language,
+              icon: const Icon(Icons.language),
+              onSelected: (value) => unawaited(
+                ref.read(appSettingsProvider.notifier).setLocale(value),
+              ),
+              itemBuilder: (context) => [
+                _localeMenuItem(
+                  AppLocalePreference.system,
+                  l10n.systemDefault,
+                  settings.locale,
+                ),
+                _localeMenuItem(
+                  AppLocalePreference.ru,
+                  'Русский',
+                  settings.locale,
+                ),
+                _localeMenuItem(
+                  AppLocalePreference.en,
+                  'English',
+                  settings.locale,
+                ),
+              ],
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: l10n.theme,
+            child: PopupMenuButton<AppThemePreference>(
+              key: const ValueKey('home_theme_button'),
+              tooltip: l10n.theme,
+              icon: Icon(_themeIcon(settings.theme)),
+              onSelected: (value) => unawaited(
+                ref.read(appSettingsProvider.notifier).setTheme(value),
+              ),
+              itemBuilder: (context) => [
+                _themeMenuItem(
+                  AppThemePreference.system,
+                  l10n.systemDefault,
+                  settings.theme,
+                ),
+                _themeMenuItem(
+                  AppThemePreference.light,
+                  l10n.lightTheme,
+                  settings.theme,
+                ),
+                _themeMenuItem(
+                  AppThemePreference.dark,
+                  l10n.darkTheme,
+                  settings.theme,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
       body: LayoutBuilder(
         builder: (context, constraints) {
           final cards = [
             _ModeCard(
               icon: Icons.edit_note,
-              title: 'Ввести игроков',
-              description:
-                  'Введите имена вручную или загрузите список из .txt.',
+              title: l10n.enterPlayers,
+              description: l10n.enterPlayersDescription,
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const TextModeScreen()),
               ),
             ),
             _ModeCard(
               icon: Icons.leaderboard,
-              title: 'Тир-лист',
-              description: 'Балансируйте команды с учётом силы игроков.',
+              title: l10n.tierList,
+              description: l10n.tierListDescription,
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const TierModeScreen()),
               ),
@@ -41,12 +107,12 @@ class HomeScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(20),
             children: [
               Text(
-                'Честно делите игроков на команды',
+                l10n.homeTitle,
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               const SizedBox(height: 8),
               Text(
-                'Выберите режим, добавьте игроков и получите случайные команды.',
+                l10n.homeSubtitle,
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
               const SizedBox(height: 24),
@@ -77,10 +143,77 @@ class HomeScreen extends ConsumerWidget {
                 )
               else
                 ...cards,
+              const SizedBox(height: 12),
+              ref
+                  .watch(appVersionProvider)
+                  .when(
+                    data: (version) {
+                      final versionParts = version.split('.');
+                      final displayVersion = versionParts.length >= 2
+                          ? '${versionParts[0]}.${versionParts[1]}'
+                          : version;
+                      return Text(
+                        'Draftly v$displayVersion',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      );
+                    },
+                    loading: () => const SizedBox.shrink(),
+                    error: (error, stackTrace) => const SizedBox.shrink(),
+                  ),
             ],
           );
         },
       ),
+    );
+  }
+
+  PopupMenuItem<AppLocalePreference> _localeMenuItem(
+    AppLocalePreference value,
+    String title,
+    AppLocalePreference selected,
+  ) {
+    return PopupMenuItem<AppLocalePreference>(
+      key: ValueKey('locale_option_${value.name}'),
+      value: value,
+      child: _MenuOption(title: title, selected: value == selected),
+    );
+  }
+
+  PopupMenuItem<AppThemePreference> _themeMenuItem(
+    AppThemePreference value,
+    String title,
+    AppThemePreference selected,
+  ) {
+    return PopupMenuItem<AppThemePreference>(
+      key: ValueKey('theme_option_${value.name}'),
+      value: value,
+      child: _MenuOption(title: title, selected: value == selected),
+    );
+  }
+
+  IconData _themeIcon(AppThemePreference theme) => switch (theme) {
+    AppThemePreference.system => Icons.brightness_auto,
+    AppThemePreference.light => Icons.light_mode,
+    AppThemePreference.dark => Icons.dark_mode,
+  };
+}
+
+class _MenuOption extends StatelessWidget {
+  const _MenuOption({required this.title, required this.selected});
+
+  final String title;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: Text(title)),
+        if (selected) const Icon(Icons.check, size: 18),
+      ],
     );
   }
 }

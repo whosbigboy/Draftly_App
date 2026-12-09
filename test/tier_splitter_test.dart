@@ -1,9 +1,8 @@
 import 'dart:math';
 
-import 'package:flutter_test/flutter_test.dart';
-
 import 'package:draftly_app/models/player.dart';
 import 'package:draftly_app/services/tier_splitter.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 List<Player> tierPlayers() {
   return [
@@ -28,9 +27,9 @@ void main() {
 
   test('reports unavoidable strength difference', () {
     final players = [
-      Player(name: 'A', tier: 5),
-      Player(name: 'B', tier: 5),
-      Player(name: 'C', tier: 1),
+      const Player(name: 'A', tier: 5),
+      const Player(name: 'B', tier: 5),
+      const Player(name: 'C', tier: 1),
     ];
     final result = TierSplitter(random: Random(2)).split(
       players: players,

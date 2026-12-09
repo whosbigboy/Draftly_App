@@ -25,7 +25,11 @@ class ScheduleGenerator {
 
   Schedule generate(List<int> teamIds, ScheduleSettings settings) {
     if (teamIds.length < 2) {
-      throw ArgumentError.value(teamIds, 'teamIds', 'At least two teams required');
+      throw ArgumentError.value(
+        teamIds,
+        'teamIds',
+        'At least two teams required',
+      );
     }
     if (settings.rounds < 1 || settings.rounds > 10) {
       throw ArgumentError.value(settings.rounds, 'rounds');
@@ -75,9 +79,9 @@ class ScheduleGenerator {
       for (final slot in roundSlots) {
         final matches = swap
             ? [
-          for (final match in slot.matches)
-            Match(teamA: match.teamB, teamB: match.teamA),
-        ]
+                for (final match in slot.matches)
+                  Match(teamA: match.teamB, teamB: match.teamA),
+              ]
             : List<Match>.of(slot.matches);
         result.add(
           ScheduleSlot(
@@ -127,7 +131,9 @@ class ScheduleGenerator {
         final candidates = <int>[];
         for (var index = 0; index < matches.length; index++) {
           final match = matches[index];
-          if (used.contains(match.teamA) || used.contains(match.teamB)) continue;
+          if (used.contains(match.teamA) || used.contains(match.teamB)) {
+            continue;
+          }
           if (fieldCount == 1 &&
               (previousUsed.contains(match.teamA) ||
                   previousUsed.contains(match.teamB))) {
@@ -173,11 +179,11 @@ class ScheduleGenerator {
   /// Локальная оптимизация порядка матчей одного тура обменом двух матчей.
   /// Стоимость считается по полному расписанию (все туры подряд).
   List<ScheduleSlot> _optimize(
-      List<ScheduleSlot> slots,
-      int fieldCount,
-      List<int> teamIds,
-      int rounds,
-      ) {
+    List<ScheduleSlot> slots,
+    int fieldCount,
+    List<int> teamIds,
+    int rounds,
+  ) {
     var current = List<ScheduleSlot>.of(slots);
     var currentCost = _cost(_repeatRounds(current, rounds), teamIds);
     for (var iteration = 0; iteration < iterations; iteration++) {
@@ -185,11 +191,11 @@ class ScheduleGenerator {
       final candidate = current
           .map(
             (slot) => ScheduleSlot(
-          number: slot.number,
-          matches: List<Match>.of(slot.matches),
-          teamIdsInSlot: Set<int>.of(slot.teamIdsInSlot),
-        ),
-      )
+              number: slot.number,
+              matches: List<Match>.of(slot.matches),
+              teamIdsInSlot: Set<int>.of(slot.teamIdsInSlot),
+            ),
+          )
           .toList();
 
       final firstSlot = _random.nextInt(candidate.length);
@@ -206,7 +212,7 @@ class ScheduleGenerator {
       final secondMatch = _random.nextInt(candidate[secondSlot].matches.length);
       final temporary = candidate[firstSlot].matches[firstMatch];
       candidate[firstSlot].matches[firstMatch] =
-      candidate[secondSlot].matches[secondMatch];
+          candidate[secondSlot].matches[secondMatch];
       candidate[secondSlot].matches[secondMatch] = temporary;
       candidate[firstSlot] = _rebuildSlot(candidate[firstSlot]);
       candidate[secondSlot] = _rebuildSlot(candidate[secondSlot]);
@@ -268,18 +274,20 @@ class ScheduleGenerator {
   }
 
   Schedule _buildSchedule(
-      List<ScheduleSlot> slots,
-      List<int> teamIds,
-      ScheduleSettings settings,
-      ) {
+    List<ScheduleSlot> slots,
+    List<int> teamIds,
+    ScheduleSettings settings,
+  ) {
     final numberedSlots = <ScheduleSlot>[];
     var nextMatchId = 1;
     for (var index = 0; index < slots.length; index++) {
       final matches = slots[index].matches;
       final fieldMatches = <Match>[];
-      for (var field = 0;
-      field < settings.fieldCount && field < matches.length;
-      field++) {
+      for (
+        var field = 0;
+        field < settings.fieldCount && field < matches.length;
+        field++
+      ) {
         fieldMatches.add(matches[field].copyWith(id: nextMatchId++));
       }
       final used = <int>{};
@@ -295,8 +303,6 @@ class ScheduleGenerator {
       );
     }
 
-    return Schedule(
-      slots: List.unmodifiable(numberedSlots),
-    );
+    return Schedule(slots: List.unmodifiable(numberedSlots));
   }
 }

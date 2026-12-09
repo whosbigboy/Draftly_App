@@ -9,58 +9,49 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get language => 'Язык';
+
+  @override
+  String get theme => 'Тема';
+
+  @override
+  String get systemDefault => 'Как в системе';
+
+  @override
+  String get lightTheme => 'Светлая';
+
+  @override
+  String get darkTheme => 'Тёмная';
+
+  @override
+  String get homeTitle => 'Честно делите игроков на команды';
+
+  @override
+  String get homeSubtitle =>
+      'Выберите режим, добавьте игроков и получите случайные команды.';
+
+  @override
+  String get enterPlayers => 'Ввести игроков';
+
+  @override
+  String get enterPlayersDescription =>
+      'Введите имена вручную или загрузите список из .txt.';
+
+  @override
+  String get tierList => 'Тир-лист';
+
+  @override
+  String get tierListDescription =>
+      'Балансируйте команды с учётом силы игроков.';
+
+  @override
   String get team => 'Команда';
-
-  @override
-  String get colorBlue => 'Синий';
-
-  @override
-  String get colorGreen => 'Салатовый';
-
-  @override
-  String get colorOrange => 'Оранжевый';
-
-  @override
-  String get colorRed => 'Красный';
-
-  @override
-  String get colorYellow => 'Жёлтый';
-
-  @override
-  String get colorPurple => 'Фиолетовый';
-
-  @override
-  String get colorPink => 'Розовый';
-
-  @override
-  String get colorTurquoise => 'Бирюзовый';
-
-  @override
-  String get colorWhite => 'Белый';
-
-  @override
-  String get colorBlack => 'Чёрный';
-
-  @override
-  String get colorMulticolor => 'Разноцветные';
 
   @override
   String get save => 'Сохранить';
 
   @override
   String get cancel => 'Отмена';
-
-  @override
-  String get reset => 'Сбросить';
-
-  @override
-  String get renameTeam => 'Переименовать команду';
-
-  @override
-  String get chooseTeamColor => 'Выбрать цвет команды';
-
-  @override
-  String get nameByColor => 'Называть команды по цвету';
 
   @override
   String get scheduleSettings => 'Настройки расписания';
@@ -159,16 +150,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noPlayerStatistics => 'Пока нет статистики игроков';
 
   @override
-  String get goalsAndAssists => 'Голы и ассисты';
-
-  @override
-  String get whoScored => 'Кто забил';
-
-  @override
   String get whoAssisted => 'Кто ассистировал';
-
-  @override
-  String get choosePlayer => 'Выберите игрока';
 
   @override
   String get noAssistant => 'Без ассистента';
@@ -178,9 +160,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ownGoalShort => 'АГ';
-
-  @override
-  String get assistAbbreviation => 'асс.';
 
   @override
   String goalNumber(int number) {

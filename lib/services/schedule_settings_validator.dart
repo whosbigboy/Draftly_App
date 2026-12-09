@@ -15,9 +15,15 @@ class ScheduleSettingsValidator {
     return null;
   }
 
-  static int clampRounds(int value) =>
-      value < 1 ? 1 : value > 10 ? 10 : value;
+  static int clampRounds(int value) => value < 1
+      ? 1
+      : value > 10
+      ? 10
+      : value;
 
-  static int clampFields(int value, int maximum) =>
-      value < 1 ? 1 : value > maximum ? maximum : value;
+  static int clampFields(int value, int maximum) => value < 1
+      ? 1
+      : value > maximum
+      ? maximum
+      : value;
 }

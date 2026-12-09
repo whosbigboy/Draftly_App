@@ -7,7 +7,7 @@ import 'package:draftly_app/models/saved_schedule.dart';
 import 'package:draftly_app/models/schedule_settings.dart';
 import 'package:draftly_app/models/team.dart';
 import 'package:draftly_app/models/team_color.dart';
-import 'package:draftly_app/screens/saved_schedules/saved_schedules_screen.dart';
+import 'package:draftly_app/screens/saved_schedules_screen.dart';
 import 'package:draftly_app/screens/schedule_screen.dart';
 import 'package:draftly_app/state/match_scores_provider.dart';
 import 'package:flutter/material.dart';

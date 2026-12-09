@@ -1,6 +1,6 @@
 import 'dart:convert';
+import 'dart:developer' as developer;
 
-import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/saved_schedule.dart';
@@ -164,7 +164,10 @@ class SharedPreferencesSavedScheduleRepository
     try {
       rawValue = preferences.getString(storageKey);
     } catch (error) {
-      debugPrint('Unable to read saved schedules preference: $error');
+      developer.log(
+        'Unable to read saved schedules preference: $error',
+        name: 'draftly.saved_schedules',
+      );
       _hasCorruptRecords = true;
       _documentUnreadable = true;
       return _SavedSchedulesDocument.empty();
@@ -175,13 +178,19 @@ class SharedPreferencesSavedScheduleRepository
     try {
       decoded = jsonDecode(rawValue);
     } on FormatException catch (error) {
-      debugPrint('Unable to decode saved schedules JSON: $error');
+      developer.log(
+        'Unable to decode saved schedules JSON: $error',
+        name: 'draftly.saved_schedules',
+      );
       _hasCorruptRecords = true;
       _documentUnreadable = true;
       return _SavedSchedulesDocument.empty();
     }
     if (decoded is! Map) {
-      debugPrint('Saved schedules JSON root is not an object.');
+      developer.log(
+        'Saved schedules JSON root is not an object.',
+        name: 'draftly.saved_schedules',
+      );
       _hasCorruptRecords = true;
       _documentUnreadable = true;
       return _SavedSchedulesDocument.empty();
@@ -195,7 +204,10 @@ class SharedPreferencesSavedScheduleRepository
     }
     final rawSchedules = decoded['schedules'];
     if (rawSchedules is! List) {
-      debugPrint('Saved schedules JSON does not contain a schedules list.');
+      developer.log(
+        'Saved schedules JSON does not contain a schedules list.',
+        name: 'draftly.saved_schedules',
+      );
       _hasCorruptRecords = true;
       _documentUnreadable = true;
       return _SavedSchedulesDocument.empty();
@@ -206,7 +218,10 @@ class SharedPreferencesSavedScheduleRepository
     for (final entry in rawEntries) {
       if (entry is! Map) {
         _hasCorruptRecords = true;
-        debugPrint('Skipping malformed saved schedule entry.');
+        developer.log(
+          'Skipping malformed saved schedule entry.',
+          name: 'draftly.saved_schedules',
+        );
         continue;
       }
       final entryVersion = entry['schemaVersion'];
@@ -219,13 +234,22 @@ class SharedPreferencesSavedScheduleRepository
         schedules.add(SavedSchedule.fromJson(Map<String, Object?>.from(entry)));
       } on FormatException catch (error) {
         _hasCorruptRecords = true;
-        debugPrint('Skipping damaged saved schedule entry: $error');
+        developer.log(
+          'Skipping damaged saved schedule entry: $error',
+          name: 'draftly.saved_schedules',
+        );
       } on TypeError catch (error) {
         _hasCorruptRecords = true;
-        debugPrint('Skipping damaged saved schedule entry: $error');
+        developer.log(
+          'Skipping damaged saved schedule entry: $error',
+          name: 'draftly.saved_schedules',
+        );
       } catch (error) {
         _hasCorruptRecords = true;
-        debugPrint('Skipping damaged saved schedule entry: $error');
+        developer.log(
+          'Skipping damaged saved schedule entry: $error',
+          name: 'draftly.saved_schedules',
+        );
       }
     }
     return _SavedSchedulesDocument(

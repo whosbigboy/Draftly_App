@@ -7,10 +7,7 @@ import '../models/schedule_settings.dart';
 import '../services/schedule_settings_validator.dart';
 
 class ScheduleSettingsDialog extends StatefulWidget {
-  const ScheduleSettingsDialog({
-    super.key,
-    required this.teamCount,
-  });
+  const ScheduleSettingsDialog({super.key, required this.teamCount});
 
   final int teamCount;
 
@@ -26,12 +23,10 @@ class ScheduleSettingsDialog extends StatefulWidget {
   }
 
   @override
-  State<ScheduleSettingsDialog> createState() =>
-      _ScheduleSettingsDialogState();
+  State<ScheduleSettingsDialog> createState() => _ScheduleSettingsDialogState();
 }
 
-class _ScheduleSettingsDialogState
-    extends State<ScheduleSettingsDialog> {
+class _ScheduleSettingsDialogState extends State<ScheduleSettingsDialog> {
   late final TextEditingController _roundsController;
   late final TextEditingController _fieldsController;
   bool _loaded = false;
@@ -48,10 +43,11 @@ class _ScheduleSettingsDialogState
 
   Future<void> _load() async {
     final preferences = await SharedPreferences.getInstance();
-    final rounds =
-        (preferences.getInt('schedule_rounds') ?? 1).clamp(1, 10);
-    final fields = (preferences.getInt('schedule_fields') ?? 1)
-        .clamp(1, fieldsMaximum);
+    final rounds = (preferences.getInt('schedule_rounds') ?? 1).clamp(1, 10);
+    final fields = (preferences.getInt('schedule_fields') ?? 1).clamp(
+      1,
+      fieldsMaximum,
+    );
     if (!mounted) return;
     setState(() {
       _roundsController.text = '$rounds';
@@ -71,9 +67,7 @@ class _ScheduleSettingsDialogState
       value.trim().isEmpty ? null : int.tryParse(value);
 
   String? _roundsError(AppLocalizations l10n) {
-    final error = ScheduleSettingsValidator.roundsError(
-      _roundsController.text,
-    );
+    final error = ScheduleSettingsValidator.roundsError(_roundsController.text);
     if (error == null) return null;
     if (error == 'required') return l10n.requiredValue;
     return l10n.roundsRange;
@@ -104,9 +98,12 @@ class _ScheduleSettingsDialogState
   Future<void> _create() async {
     final rounds = _parse(_roundsController.text);
     final fields = _parse(_fieldsController.text);
-    if (rounds == null || fields == null ||
-        rounds < 1 || rounds > 10 ||
-        fields < 1 || fields > fieldsMaximum) {
+    if (rounds == null ||
+        fields == null ||
+        rounds < 1 ||
+        rounds > 10 ||
+        fields < 1 ||
+        fields > fieldsMaximum) {
       return;
     }
     final preferences = await SharedPreferences.getInstance();
@@ -144,9 +141,7 @@ class _ScheduleSettingsDialogState
                 controller: controller,
                 keyboardType: TextInputType.number,
                 textAlign: TextAlign.center,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                ],
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 decoration: InputDecoration(
                   isDense: true,
                   errorText: error,

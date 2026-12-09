@@ -1,6 +1,5 @@
-import 'package:flutter_test/flutter_test.dart';
-
 import 'package:draftly_app/services/schedule_settings_validator.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('rounds accept 1-10 and reject empty or out-of-range', () {

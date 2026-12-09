@@ -1,13 +1,14 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/player.dart';
 import '../models/tier_list.dart';
 import '../services/text_players_parser.dart';
 import '../services/tiers_file_parser.dart';
+import '../widgets/tier_split_controls.dart';
 import 'result_screen.dart';
 import 'tier_editor_screen.dart';
 
@@ -19,10 +20,11 @@ class TierModeScreen extends StatefulWidget {
 }
 
 class _TierModeScreenState extends State<TierModeScreen> {
-  final _tierControllers =
-      List.generate(5, (_) => TextEditingController());
-  final _weightControllers =
-      List.generate(5, (index) => TextEditingController(text: '${index + 1}'));
+  final _tierControllers = List.generate(5, (_) => TextEditingController());
+  final _weightControllers = List.generate(
+    5,
+    (index) => TextEditingController(text: '${index + 1}'),
+  );
   final _teamsController = TextEditingController(text: '2');
   final _parser = const TextPlayersParser();
   bool _balanceCount = true;
@@ -68,12 +70,13 @@ class _TierModeScreenState extends State<TierModeScreen> {
     final weights = <int, int>{};
     for (var index = 0; index < 5; index++) {
       tiers[index + 1] = _importedTiers == null
-          ? _parser.parse(_tierControllers[index].text)
-              .map((player) => player.copyWith(tier: index + 1))
-              .toList()
+          ? _parser
+                .parse(_tierControllers[index].text)
+                .map((player) => player.copyWith(tier: index + 1))
+                .toList()
           : _importedTiers![index + 1]!
-              .where((player) => _selectedPlayers.contains(player.name))
-              .toList();
+                .where((player) => _selectedPlayers.contains(player.name))
+                .toList();
       final weight = int.tryParse(_weightControllers[index].text.trim());
       if (weight == null || weight < 0) {
         _error('Вес каждого тира должен быть неотрицательным числом.');
@@ -114,7 +117,9 @@ class _TierModeScreenState extends State<TierModeScreen> {
   }
 
   void _error(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _saveWeights() async {
@@ -138,7 +143,10 @@ class _TierModeScreenState extends State<TierModeScreen> {
 
   Future<void> _importTiers() async {
     try {
-      final result = await FilePicker.pickFiles(type: FileType.any, withData: true);
+      final result = await FilePicker.pickFiles(
+        type: FileType.any,
+        withData: true,
+      );
       final file = result?.files.single;
       if (file == null || file.bytes == null) {
         return;
@@ -257,10 +265,8 @@ class _TierModeScreenState extends State<TierModeScreen> {
           TierEditor(
             controllers: _tierControllers,
             importedTiers: _importedTiers?.map(
-              (tier, players) => MapEntry(
-                tier,
-                players.map((player) => player.name).toList(),
-              ),
+              (tier, players) =>
+                  MapEntry(tier, players.map((player) => player.name).toList()),
             ),
             selectedPlayers: _selectedPlayers,
             editingTiers: _editingTiers,
@@ -274,48 +280,14 @@ class _TierModeScreenState extends State<TierModeScreen> {
               }
             }),
           ),
-          const SizedBox(height: 8),
-          Text('Вес тиров', style: Theme.of(context).textTheme.titleMedium),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (var index = 0; index < 5; index++)
-                SizedBox(
-                  width: 52,
-                  child: TextField(
-                    controller: _weightControllers[index],
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(labelText: '${index + 1}'),
-                  ),
-                ),
-            ],
-          ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: _resetWeights,
-              child: const Text('Сбросить веса'),
-            ),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _teamsController,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Количество команд',
-              border: OutlineInputBorder(),
-            ),
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Выровнять количество игроков'),
-            value: _balanceCount,
-            onChanged: (value) => setState(() => _balanceCount = value),
-          ),
-          FilledButton.icon(
-            onPressed: _split,
-            icon: const Icon(Icons.balance),
-            label: const Text('Разделить по силе'),
+          TierSplitControls(
+            weightControllers: _weightControllers,
+            teamCountController: _teamsController,
+            balanceCount: _balanceCount,
+            onBalanceCountChanged: (value) =>
+                setState(() => _balanceCount = value),
+            onResetWeights: _resetWeights,
+            onSplit: _split,
           ),
         ],
       ),

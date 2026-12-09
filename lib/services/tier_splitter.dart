@@ -7,7 +7,7 @@ import '../models/team_color.dart';
 
 class TierSplitter {
   TierSplitter({Random? random, this.attempts = 500})
-      : _random = random ?? Random();
+    : _random = random ?? Random();
 
   final Random _random;
   final int attempts;
@@ -32,7 +32,8 @@ class TierSplitter {
       final candidates = [
         for (var i = 0; i < teamCount; i++)
           if (!balancePlayerCount ||
-              buckets[i].length == buckets.map((bucket) => bucket.length).reduce(min))
+              buckets[i].length ==
+                  buckets.map((bucket) => bucket.length).reduce(min))
             i,
       ];
       final minimum = candidates
@@ -48,7 +49,9 @@ class TierSplitter {
     for (var attempt = 0; attempt < attempts; attempt++) {
       final first = _random.nextInt(teamCount);
       final second = _random.nextInt(teamCount);
-      if (first == second || buckets[first].isEmpty || buckets[second].isEmpty) {
+      if (first == second ||
+          buckets[first].isEmpty ||
+          buckets[second].isEmpty) {
         continue;
       }
       final left = _random.nextInt(buckets[first].length);
@@ -79,8 +82,9 @@ class TierSplitter {
           id: index + 1,
           players: List.unmodifiable(buckets[index]),
           strength: _sum(buckets[index], weights),
-          color: TeamColorData.defaultOrder[
-              index < TeamColorData.defaultOrder.length
+          color:
+              TeamColorData.defaultOrder[index <
+                      TeamColorData.defaultOrder.length
                   ? index
                   : index % TeamColorData.defaultOrder.length],
           name: 'Команда ${index + 1}',

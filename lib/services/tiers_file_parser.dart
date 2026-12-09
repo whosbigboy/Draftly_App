@@ -32,7 +32,9 @@ class TiersFileParser {
     }
 
     final rawItems = decoded['items'];
-    final items = rawItems is Map<String, dynamic> ? rawItems : <String, dynamic>{};
+    final items = rawItems is Map<String, dynamic>
+        ? rawItems
+        : <String, dynamic>{};
     final itemNames = <String, String>{};
     for (final entry in items.entries) {
       final value = entry.value;

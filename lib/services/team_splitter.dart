@@ -45,8 +45,9 @@ class TeamSplitter {
           number: index + 1,
           id: index + 1,
           players: List.unmodifiable(teams[index]),
-          color: TeamColorData.defaultOrder[
-              index < TeamColorData.defaultOrder.length
+          color:
+              TeamColorData.defaultOrder[index <
+                      TeamColorData.defaultOrder.length
                   ? index
                   : index % TeamColorData.defaultOrder.length],
           name: 'Команда ${index + 1}',

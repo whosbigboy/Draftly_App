@@ -1,9 +1,7 @@
 import 'team.dart';
 
 class SplitResult {
-  const SplitResult({
-    required this.teams,
-  });
+  const SplitResult({required this.teams});
 
   final List<Team> teams;
 

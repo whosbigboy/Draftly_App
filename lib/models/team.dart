@@ -27,6 +27,14 @@ class Team {
     return player.id ?? 'team:${id ?? number}:player:$index';
   }
 
+  String? playerNameForId(String? playerId) {
+    if (playerId == null) return null;
+    for (var index = 0; index < players.length; index++) {
+      if (playerIdAt(index) == playerId) return players[index].name;
+    }
+    return null;
+  }
+
   Map<String, Object?> toJson() => {
     'id': id ?? number,
     'number': number,

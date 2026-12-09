@@ -49,8 +49,10 @@ class _TeamRenameDialogState extends State<TeamRenameDialog> {
           : widget.defaultName,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _controller.selection =
-          TextSelection(baseOffset: 0, extentOffset: _controller.text.length);
+      _controller.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: _controller.text.length,
+      );
     });
   }
 
