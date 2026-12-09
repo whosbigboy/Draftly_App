@@ -12,55 +12,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get team => 'Team';
 
   @override
-  String get colorBlue => 'Blue';
-
-  @override
-  String get colorGreen => 'Light green';
-
-  @override
-  String get colorOrange => 'Orange';
-
-  @override
-  String get colorRed => 'Red';
-
-  @override
-  String get colorYellow => 'Yellow';
-
-  @override
-  String get colorPurple => 'Purple';
-
-  @override
-  String get colorPink => 'Pink';
-
-  @override
-  String get colorTurquoise => 'Turquoise';
-
-  @override
-  String get colorWhite => 'White';
-
-  @override
-  String get colorBlack => 'Black';
-
-  @override
-  String get colorMulticolor => 'Multicolor';
-
-  @override
   String get save => 'Save';
 
   @override
   String get cancel => 'Cancel';
-
-  @override
-  String get reset => 'Reset';
-
-  @override
-  String get renameTeam => 'Rename team';
-
-  @override
-  String get chooseTeamColor => 'Choose team color';
-
-  @override
-  String get nameByColor => 'Name teams by color';
 
   @override
   String get scheduleSettings => 'Schedule settings';
@@ -157,16 +112,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noPlayerStatistics => 'No player statistics yet';
 
   @override
-  String get goalsAndAssists => 'Goals and assists';
-
-  @override
-  String get whoScored => 'Scorer';
-
-  @override
   String get whoAssisted => 'Assisted by';
-
-  @override
-  String get choosePlayer => 'Choose a player';
 
   @override
   String get noAssistant => 'No assist';
@@ -176,9 +122,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ownGoalShort => 'OG';
-
-  @override
-  String get assistAbbreviation => 'ast.';
 
   @override
   String goalNumber(int number) {

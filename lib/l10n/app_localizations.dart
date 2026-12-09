@@ -104,72 +104,6 @@ abstract class AppLocalizations {
   /// **'Team'**
   String get team;
 
-  /// No description provided for @colorBlue.
-  ///
-  /// In en, this message translates to:
-  /// **'Blue'**
-  String get colorBlue;
-
-  /// No description provided for @colorGreen.
-  ///
-  /// In en, this message translates to:
-  /// **'Light green'**
-  String get colorGreen;
-
-  /// No description provided for @colorOrange.
-  ///
-  /// In en, this message translates to:
-  /// **'Orange'**
-  String get colorOrange;
-
-  /// No description provided for @colorRed.
-  ///
-  /// In en, this message translates to:
-  /// **'Red'**
-  String get colorRed;
-
-  /// No description provided for @colorYellow.
-  ///
-  /// In en, this message translates to:
-  /// **'Yellow'**
-  String get colorYellow;
-
-  /// No description provided for @colorPurple.
-  ///
-  /// In en, this message translates to:
-  /// **'Purple'**
-  String get colorPurple;
-
-  /// No description provided for @colorPink.
-  ///
-  /// In en, this message translates to:
-  /// **'Pink'**
-  String get colorPink;
-
-  /// No description provided for @colorTurquoise.
-  ///
-  /// In en, this message translates to:
-  /// **'Turquoise'**
-  String get colorTurquoise;
-
-  /// No description provided for @colorWhite.
-  ///
-  /// In en, this message translates to:
-  /// **'White'**
-  String get colorWhite;
-
-  /// No description provided for @colorBlack.
-  ///
-  /// In en, this message translates to:
-  /// **'Black'**
-  String get colorBlack;
-
-  /// No description provided for @colorMulticolor.
-  ///
-  /// In en, this message translates to:
-  /// **'Multicolor'**
-  String get colorMulticolor;
-
   /// No description provided for @save.
   ///
   /// In en, this message translates to:
@@ -181,30 +115,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get cancel;
-
-  /// No description provided for @reset.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset'**
-  String get reset;
-
-  /// No description provided for @renameTeam.
-  ///
-  /// In en, this message translates to:
-  /// **'Rename team'**
-  String get renameTeam;
-
-  /// No description provided for @chooseTeamColor.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose team color'**
-  String get chooseTeamColor;
-
-  /// No description provided for @nameByColor.
-  ///
-  /// In en, this message translates to:
-  /// **'Name teams by color'**
-  String get nameByColor;
 
   /// No description provided for @scheduleSettings.
   ///
@@ -374,29 +284,11 @@ abstract class AppLocalizations {
   /// **'No player statistics yet'**
   String get noPlayerStatistics;
 
-  /// No description provided for @goalsAndAssists.
-  ///
-  /// In en, this message translates to:
-  /// **'Goals and assists'**
-  String get goalsAndAssists;
-
-  /// No description provided for @whoScored.
-  ///
-  /// In en, this message translates to:
-  /// **'Scorer'**
-  String get whoScored;
-
   /// No description provided for @whoAssisted.
   ///
   /// In en, this message translates to:
   /// **'Assisted by'**
   String get whoAssisted;
-
-  /// No description provided for @choosePlayer.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a player'**
-  String get choosePlayer;
 
   /// No description provided for @noAssistant.
   ///
@@ -415,12 +307,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'OG'**
   String get ownGoalShort;
-
-  /// No description provided for @assistAbbreviation.
-  ///
-  /// In en, this message translates to:
-  /// **'ast.'**
-  String get assistAbbreviation;
 
   /// No description provided for @goalNumber.
   ///
