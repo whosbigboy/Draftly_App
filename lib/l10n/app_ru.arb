@@ -11,6 +11,89 @@
   "enterPlayersDescription": "Введите имена вручную или загрузите список из .txt.",
   "tierList": "Тир-лист",
   "tierListDescription": "Балансируйте команды с учётом силы игроков.",
+  "addPlayersToTiers": "Добавьте игроков в соответствующие тиры.",
+  "presentPlayers": "Присутствуют: {present} из {total}",
+  "@presentPlayers": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "renamePlayer": "Переименовать игрока",
+  "playerName": "Имя игрока",
+  "playerNameRequired": "Введите имя игрока",
+  "playerNameTooLong": "Не более 30 символов",
+  "playerNameDuplicate": "Игрок с таким именем уже есть",
+  "playerNameChanged": "Имя изменено",
+  "movePlayerToTeam": "Переместить в команду…",
+  "chooseTeam": "Выберите команду",
+  "manualRosterChanged": "Состав изменён вручную",
+  "resetToOriginal": "Сбросить к исходному",
+  "resetTeamsTitle": "Сбросить составы?",
+  "resetTeamsMessage": "Все ручные перемещения будут отменены.",
+  "emptyTeamMoveDenied": "В команде должен остаться хотя бы один игрок",
+  "playerMovedToTeam": "{player} перемещён(а) в {team}",
+  "@playerMovedToTeam": {
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "teamsReset": "Составы восстановлены",
+  "reshuffleManualChangesTitle": "Перемешать команды заново?",
+  "reshuffleManualChangesMessage": "Ручные изменения составов будут потеряны.",
+  "draftScheduleResetTitle": "Сбросить текущее расписание?",
+  "draftScheduleResetMessage": "Текущее расписание будет сброшено. После перемещения игроков его нужно будет составить заново.",
+  "playerCountLabel": "Игроков: {count}",
+  "@playerCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamStrengthLabel": "Сумма силы: {strength}",
+  "@teamStrengthLabel": {
+    "placeholders": {
+      "strength": {
+        "type": "int"
+      }
+    }
+  },
+  "playerCountDifference": "Разница в количестве игроков: {difference}",
+  "@playerCountDifference": {
+    "placeholders": {
+      "difference": {
+        "type": "int"
+      }
+    }
+  },
+  "strengthDifference": "Разница сил: {difference}",
+  "@strengthDifference": {
+    "placeholders": {
+      "difference": {
+        "type": "int"
+      }
+    }
+  },
+  "deletePlayerTitle": "Удалить игрока?",
+  "deleteTierPlayerMessage": "Удалить «{name}» из этого тира?",
+  "@deleteTierPlayerMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "delete": "Удалить",
   "team": "Команда",
   "save": "Сохранить",
   "cancel": "Отмена",

@@ -11,6 +11,89 @@
   "enterPlayersDescription": "Enter names manually or import a .txt list.",
   "tierList": "Tier list",
   "tierListDescription": "Balance teams using player skill ratings.",
+  "addPlayersToTiers": "Add players to the appropriate tiers.",
+  "presentPlayers": "Present: {present} of {total}",
+  "@presentPlayers": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "renamePlayer": "Rename player",
+  "playerName": "Player name",
+  "playerNameRequired": "Enter a player name",
+  "playerNameTooLong": "Use 30 characters or fewer",
+  "playerNameDuplicate": "A player with this name already exists",
+  "playerNameChanged": "Name changed",
+  "movePlayerToTeam": "Move to team…",
+  "chooseTeam": "Choose a team",
+  "manualRosterChanged": "Roster changed manually",
+  "resetToOriginal": "Reset to original",
+  "resetTeamsTitle": "Reset team rosters?",
+  "resetTeamsMessage": "All manual player moves will be undone.",
+  "emptyTeamMoveDenied": "Each team must keep at least one player",
+  "playerMovedToTeam": "{player} moved to {team}",
+  "@playerMovedToTeam": {
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "teamsReset": "Team rosters restored",
+  "reshuffleManualChangesTitle": "Shuffle teams again?",
+  "reshuffleManualChangesMessage": "Manual roster changes will be lost.",
+  "draftScheduleResetTitle": "Reset the current schedule?",
+  "draftScheduleResetMessage": "The current schedule will be reset. Create it again after moving players.",
+  "playerCountLabel": "Players: {count}",
+  "@playerCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamStrengthLabel": "Strength total: {strength}",
+  "@teamStrengthLabel": {
+    "placeholders": {
+      "strength": {
+        "type": "int"
+      }
+    }
+  },
+  "playerCountDifference": "Player count difference: {difference}",
+  "@playerCountDifference": {
+    "placeholders": {
+      "difference": {
+        "type": "int"
+      }
+    }
+  },
+  "strengthDifference": "Strength difference: {difference}",
+  "@strengthDifference": {
+    "placeholders": {
+      "difference": {
+        "type": "int"
+      }
+    }
+  },
+  "deletePlayerTitle": "Delete player?",
+  "deleteTierPlayerMessage": "Remove “{name}” from this tier?",
+  "@deleteTierPlayerMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "delete": "Delete",
   "team": "Team",
   "save": "Save",
   "cancel": "Cancel",

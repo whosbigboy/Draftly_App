@@ -164,6 +164,174 @@ abstract class AppLocalizations {
   /// **'Balance teams using player skill ratings.'**
   String get tierListDescription;
 
+  /// No description provided for @addPlayersToTiers.
+  ///
+  /// In en, this message translates to:
+  /// **'Add players to the appropriate tiers.'**
+  String get addPlayersToTiers;
+
+  /// No description provided for @presentPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Present: {present} of {total}'**
+  String presentPlayers(int present, int total);
+
+  /// No description provided for @renamePlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename player'**
+  String get renamePlayer;
+
+  /// No description provided for @playerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Player name'**
+  String get playerName;
+
+  /// No description provided for @playerNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a player name'**
+  String get playerNameRequired;
+
+  /// No description provided for @playerNameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 30 characters or fewer'**
+  String get playerNameTooLong;
+
+  /// No description provided for @playerNameDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'A player with this name already exists'**
+  String get playerNameDuplicate;
+
+  /// No description provided for @playerNameChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Name changed'**
+  String get playerNameChanged;
+
+  /// No description provided for @movePlayerToTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to team…'**
+  String get movePlayerToTeam;
+
+  /// No description provided for @chooseTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a team'**
+  String get chooseTeam;
+
+  /// No description provided for @manualRosterChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Roster changed manually'**
+  String get manualRosterChanged;
+
+  /// No description provided for @resetToOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to original'**
+  String get resetToOriginal;
+
+  /// No description provided for @resetTeamsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset team rosters?'**
+  String get resetTeamsTitle;
+
+  /// No description provided for @resetTeamsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'All manual player moves will be undone.'**
+  String get resetTeamsMessage;
+
+  /// No description provided for @emptyTeamMoveDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Each team must keep at least one player'**
+  String get emptyTeamMoveDenied;
+
+  /// No description provided for @playerMovedToTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'{player} moved to {team}'**
+  String playerMovedToTeam(String player, String team);
+
+  /// No description provided for @teamsReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Team rosters restored'**
+  String get teamsReset;
+
+  /// No description provided for @reshuffleManualChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle teams again?'**
+  String get reshuffleManualChangesTitle;
+
+  /// No description provided for @reshuffleManualChangesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual roster changes will be lost.'**
+  String get reshuffleManualChangesMessage;
+
+  /// No description provided for @draftScheduleResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset the current schedule?'**
+  String get draftScheduleResetTitle;
+
+  /// No description provided for @draftScheduleResetMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The current schedule will be reset. Create it again after moving players.'**
+  String get draftScheduleResetMessage;
+
+  /// No description provided for @playerCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Players: {count}'**
+  String playerCountLabel(int count);
+
+  /// No description provided for @teamStrengthLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength total: {strength}'**
+  String teamStrengthLabel(int strength);
+
+  /// No description provided for @playerCountDifference.
+  ///
+  /// In en, this message translates to:
+  /// **'Player count difference: {difference}'**
+  String playerCountDifference(int difference);
+
+  /// No description provided for @strengthDifference.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength difference: {difference}'**
+  String strengthDifference(int difference);
+
+  /// No description provided for @deletePlayerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete player?'**
+  String get deletePlayerTitle;
+
+  /// No description provided for @deleteTierPlayerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove “{name}” from this tier?'**
+  String deleteTierPlayerMessage(String name);
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
   /// No description provided for @team.
   ///
   /// In en, this message translates to:

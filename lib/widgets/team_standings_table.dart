@@ -11,12 +11,14 @@ class TeamStandingsTable extends StatelessWidget {
     required this.teamForId,
     required this.hasResults,
     required this.languageCode,
+    required this.onTeamNamePressed,
   });
 
   final List<StandingRow> standings;
   final Team Function(int) teamForId;
   final bool hasResults;
   final String languageCode;
+  final ValueChanged<Team> onTeamNamePressed;
 
   @override
   Widget build(BuildContext context) {
@@ -98,11 +100,22 @@ class TeamStandingsTable extends StatelessWidget {
                             ),
                           ),
                           Expanded(
-                            child: Text(
-                              team.name ?? 'Команда ${team.number}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 12),
+                            child: InkWell(
+                              key: ValueKey(
+                                'rename_standings_team_${team.id ?? team.number}',
+                              ),
+                              onTap: () => onTeamNamePressed(team),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                ),
+                                child: Text(
+                                  team.name ?? 'Команда ${team.number}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                              ),
                             ),
                           ),
                         ],

@@ -45,6 +45,107 @@ class AppLocalizationsRu extends AppLocalizations {
       'Балансируйте команды с учётом силы игроков.';
 
   @override
+  String get addPlayersToTiers => 'Добавьте игроков в соответствующие тиры.';
+
+  @override
+  String presentPlayers(int present, int total) {
+    return 'Присутствуют: $present из $total';
+  }
+
+  @override
+  String get renamePlayer => 'Переименовать игрока';
+
+  @override
+  String get playerName => 'Имя игрока';
+
+  @override
+  String get playerNameRequired => 'Введите имя игрока';
+
+  @override
+  String get playerNameTooLong => 'Не более 30 символов';
+
+  @override
+  String get playerNameDuplicate => 'Игрок с таким именем уже есть';
+
+  @override
+  String get playerNameChanged => 'Имя изменено';
+
+  @override
+  String get movePlayerToTeam => 'Переместить в команду…';
+
+  @override
+  String get chooseTeam => 'Выберите команду';
+
+  @override
+  String get manualRosterChanged => 'Состав изменён вручную';
+
+  @override
+  String get resetToOriginal => 'Сбросить к исходному';
+
+  @override
+  String get resetTeamsTitle => 'Сбросить составы?';
+
+  @override
+  String get resetTeamsMessage => 'Все ручные перемещения будут отменены.';
+
+  @override
+  String get emptyTeamMoveDenied =>
+      'В команде должен остаться хотя бы один игрок';
+
+  @override
+  String playerMovedToTeam(String player, String team) {
+    return '$player перемещён(а) в $team';
+  }
+
+  @override
+  String get teamsReset => 'Составы восстановлены';
+
+  @override
+  String get reshuffleManualChangesTitle => 'Перемешать команды заново?';
+
+  @override
+  String get reshuffleManualChangesMessage =>
+      'Ручные изменения составов будут потеряны.';
+
+  @override
+  String get draftScheduleResetTitle => 'Сбросить текущее расписание?';
+
+  @override
+  String get draftScheduleResetMessage =>
+      'Текущее расписание будет сброшено. После перемещения игроков его нужно будет составить заново.';
+
+  @override
+  String playerCountLabel(int count) {
+    return 'Игроков: $count';
+  }
+
+  @override
+  String teamStrengthLabel(int strength) {
+    return 'Сумма силы: $strength';
+  }
+
+  @override
+  String playerCountDifference(int difference) {
+    return 'Разница в количестве игроков: $difference';
+  }
+
+  @override
+  String strengthDifference(int difference) {
+    return 'Разница сил: $difference';
+  }
+
+  @override
+  String get deletePlayerTitle => 'Удалить игрока?';
+
+  @override
+  String deleteTierPlayerMessage(String name) {
+    return 'Удалить «$name» из этого тира?';
+  }
+
+  @override
+  String get delete => 'Удалить';
+
+  @override
   String get team => 'Команда';
 
   @override

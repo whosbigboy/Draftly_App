@@ -44,6 +44,106 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tierListDescription => 'Balance teams using player skill ratings.';
 
   @override
+  String get addPlayersToTiers => 'Add players to the appropriate tiers.';
+
+  @override
+  String presentPlayers(int present, int total) {
+    return 'Present: $present of $total';
+  }
+
+  @override
+  String get renamePlayer => 'Rename player';
+
+  @override
+  String get playerName => 'Player name';
+
+  @override
+  String get playerNameRequired => 'Enter a player name';
+
+  @override
+  String get playerNameTooLong => 'Use 30 characters or fewer';
+
+  @override
+  String get playerNameDuplicate => 'A player with this name already exists';
+
+  @override
+  String get playerNameChanged => 'Name changed';
+
+  @override
+  String get movePlayerToTeam => 'Move to team…';
+
+  @override
+  String get chooseTeam => 'Choose a team';
+
+  @override
+  String get manualRosterChanged => 'Roster changed manually';
+
+  @override
+  String get resetToOriginal => 'Reset to original';
+
+  @override
+  String get resetTeamsTitle => 'Reset team rosters?';
+
+  @override
+  String get resetTeamsMessage => 'All manual player moves will be undone.';
+
+  @override
+  String get emptyTeamMoveDenied => 'Each team must keep at least one player';
+
+  @override
+  String playerMovedToTeam(String player, String team) {
+    return '$player moved to $team';
+  }
+
+  @override
+  String get teamsReset => 'Team rosters restored';
+
+  @override
+  String get reshuffleManualChangesTitle => 'Shuffle teams again?';
+
+  @override
+  String get reshuffleManualChangesMessage =>
+      'Manual roster changes will be lost.';
+
+  @override
+  String get draftScheduleResetTitle => 'Reset the current schedule?';
+
+  @override
+  String get draftScheduleResetMessage =>
+      'The current schedule will be reset. Create it again after moving players.';
+
+  @override
+  String playerCountLabel(int count) {
+    return 'Players: $count';
+  }
+
+  @override
+  String teamStrengthLabel(int strength) {
+    return 'Strength total: $strength';
+  }
+
+  @override
+  String playerCountDifference(int difference) {
+    return 'Player count difference: $difference';
+  }
+
+  @override
+  String strengthDifference(int difference) {
+    return 'Strength difference: $difference';
+  }
+
+  @override
+  String get deletePlayerTitle => 'Delete player?';
+
+  @override
+  String deleteTierPlayerMessage(String name) {
+    return 'Remove “$name” from this tier?';
+  }
+
+  @override
+  String get delete => 'Delete';
+
+  @override
   String get team => 'Team';
 
   @override
