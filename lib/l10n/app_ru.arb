@@ -7,10 +7,123 @@
   "darkTheme": "Тёмная",
   "homeTitle": "Честно делите игроков на команды",
   "homeSubtitle": "Выберите режим, добавьте игроков и получите случайные команды.",
+  "constructor": "Конструктор",
+  "modes": "Режимы деления",
   "enterPlayers": "Ввести игроков",
   "enterPlayersDescription": "Введите имена вручную или загрузите список из .txt.",
-  "tierList": "Тир-лист",
-  "tierListDescription": "Балансируйте команды с учётом силы игроков.",
+  "tierListConstructorTitle": "Тир-лист",
+  "tierListDescription": "Создавай и храни тир-листы игроков.",
+  "teamsFromTierList": "Команды по тир-листу",
+  "teamsFromTierListDescription": "Разделите игроков на команды по сохранённому или загруженному тир-листу.",
+  "loadTierListFile": "Загрузить из файла (.tiers)",
+  "tierListPickerEmpty": "Нет тир-листов. Создайте список в разделе «Тир-лист» или загрузите файл.",
+  "openTierListConstructor": "Открыть конструктор тир-листов",
+  "splitSettingsTitle": "Настройки деления",
+  "participatesInSplit": "Участвует в делении",
+  "notParticipating": "Не участвует",
+  "flipStrength": "Перевернуть силу",
+  "unrankedParticipation": "Без тира участвует",
+  "tierWeight": "Вес",
+  "teamCountLabel": "Количество команд",
+  "invalidTeamCount": "Введите число команд не менее 2.",
+  "balancePlayerCountLabel": "Выровнять количество игроков",
+  "splitByStrength": "Разделить по силе",
+  "noActivePlayers": "Добавьте присутствующих игроков в участвующие тиры.",
+  "notEnoughPlayersForTeams": "Для {teams} команд нужно не менее {players} участвующих игроков.",
+  "@notEnoughPlayersForTeams": {
+    "placeholders": {
+      "teams": { "type": "int" },
+      "players": { "type": "int" }
+    }
+  },
+  "invalidTierWeight": "Вес каждого участвующего тира должен быть неотрицательным числом.",
+  "tierSettingsLoadError": "Не удалось загрузить сохранённые настройки весов.",
+  "tierSettingsSaveError": "Не удалось сохранить настройки деления.",
+  "saveToMyTierLists": "Сохранить в мои тир-листы",
+  "tierListSaved": "Тир-лист сохранён",
+  "defaultImportedTierListTitle": "Тир-лист {date}",
+  "@defaultImportedTierListTitle": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "tierListLibraryTitle": "Тир-листы",
+  "tierListLibraryEmptyTitle": "Пока нет тир-листов",
+  "tierListLibraryEmptyHint": "Создайте тир-лист или загрузите файл .tiers.",
+  "createTierList": "Создать тир-лист",
+  "importTierList": "Импортировать .tiers",
+  "tierListName": "Название тир-листа",
+  "tierListTemplate": "Шаблон",
+  "fiveTierTemplate": "1–5 для деления на команды",
+  "emptyTierTemplate": "Пустой",
+  "tierListStats": "{items} игроков · {tiers} тиров",
+  "@tierListStats": {
+    "placeholders": {
+      "items": {
+        "type": "int"
+      },
+      "tiers": {
+        "type": "int"
+      }
+    }
+  },
+  "tierListCreated": "Тир-лист создан",
+  "tierListSaveError": "Не удалось сохранить тир-лист",
+  "tierListImportError": "Не удалось прочитать файл .tiers",
+  "tierListLimitReached": "Можно сохранить не более 30 тир-листов. Удалите один, чтобы добавить новый.",
+  "tierListImportedItemsSkipped": "Некоторые элементы не в текстовом формате пропущены при импорте.",
+  "openTierList": "Открыть",
+  "duplicateTierList": "Дублировать",
+  "exportTierList": "Экспортировать",
+  "renameTierList": "Переименовать тир-лист",
+  "deleteTierList": "Удалить тир-лист",
+  "confirmDeleteTierListTitle": "Удалить тир-лист?",
+  "confirmDeleteTierListMessage": "Это действие нельзя отменить.",
+  "tierListDeleted": "Тир-лист удалён",
+  "tierListDeleteUndone": "Тир-лист восстановлен",
+  "tierListTitle": "Название тир-листа",
+  "addTier": "Добавить тир",
+  "tierName": "Название тира",
+  "tierColor": "Цвет тира",
+  "editTier": "Изменить тир",
+  "insertTierAbove": "Вставить тир выше",
+  "insertTierBelow": "Вставить тир ниже",
+  "moveTierUp": "Переместить выше",
+  "moveTierDown": "Переместить ниже",
+  "clearTier": "Очистить тир",
+  "deleteTier": "Удалить тир",
+  "confirmDeleteTierTitle": "Удалить тир?",
+  "confirmDeleteTierMessage": "Игроки переместятся в раздел «Без тира».",
+  "unranked": "Без тира",
+  "addItems": "Добавить в список",
+  "addItemsTitle": "Добавить игроков",
+  "addItemsHint": "Один игрок на строку (1–30 символов).",
+  "duplicateItemsAllowed": "Повторяющиеся имена разрешены.",
+  "editItem": "Изменить текст",
+  "moveItemToTier": "Переместить в тир…",
+  "deleteItem": "Удалить игрока",
+  "confirmDeleteItemTitle": "Удалить игрока?",
+  "tierListPlacedCount": "Расставлено {placed} из {total}",
+  "@tierListPlacedCount": {
+    "placeholders": {
+      "placed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "gridColumns": "Колонки в сетке",
+  "exportOptions": "Экспорт тир-листа",
+  "shareFile": "Поделиться…",
+  "saveFile": "Сохранить в файл…",
+  "savedIndicator": "Сохранено",
+  "savingIndicator": "Сохранение…",
+  "tierLimitReached": "В одном тир-листе может быть не более 12 тиров.",
+  "itemLimitReached": "В одном тир-листе может быть не более 200 игроков.",
+  "invalidTierData": "Проверьте название тира, текст или цвет.",
+  "tierListRenamed": "Название тир-листа изменено",
   "addPlayersToTiers": "Добавьте игроков в соответствующие тиры.",
   "presentPlayers": "Присутствуют: {present} из {total}",
   "@presentPlayers": {

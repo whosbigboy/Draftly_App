@@ -7,10 +7,123 @@
   "darkTheme": "Dark",
   "homeTitle": "Fairly split players into teams",
   "homeSubtitle": "Choose a mode, add players, and get randomized teams.",
+  "constructor": "Constructor",
+  "modes": "Team modes",
   "enterPlayers": "Enter players",
   "enterPlayersDescription": "Enter names manually or import a .txt list.",
-  "tierList": "Tier list",
-  "tierListDescription": "Balance teams using player skill ratings.",
+  "tierListConstructorTitle": "Tier list",
+  "tierListDescription": "Create and store player tier lists.",
+  "teamsFromTierList": "Teams from tier list",
+  "teamsFromTierListDescription": "Split players using a saved or imported tier list.",
+  "loadTierListFile": "Load from file (.tiers)",
+  "tierListPickerEmpty": "No tier lists. Create one in “Tier list” or load a file.",
+  "openTierListConstructor": "Open tier-list constructor",
+  "splitSettingsTitle": "Split settings",
+  "participatesInSplit": "Participates in split",
+  "notParticipating": "Not participating",
+  "flipStrength": "Flip strength",
+  "unrankedParticipation": "Unranked players participate",
+  "tierWeight": "Weight",
+  "teamCountLabel": "Number of teams",
+  "invalidTeamCount": "Enter a team count of at least 2.",
+  "balancePlayerCountLabel": "Balance player count",
+  "splitByStrength": "Split by strength",
+  "noActivePlayers": "Add present players to participating tiers.",
+  "notEnoughPlayersForTeams": "{players} participating players are required for {teams} teams.",
+  "@notEnoughPlayersForTeams": {
+    "placeholders": {
+      "teams": { "type": "int" },
+      "players": { "type": "int" }
+    }
+  },
+  "invalidTierWeight": "Each participating tier must have a non-negative numeric weight.",
+  "tierSettingsLoadError": "Could not load saved tier weights.",
+  "tierSettingsSaveError": "Could not save split settings.",
+  "saveToMyTierLists": "Save to my tier lists",
+  "tierListSaved": "Tier list saved",
+  "defaultImportedTierListTitle": "Tier list {date}",
+  "@defaultImportedTierListTitle": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "tierListLibraryTitle": "Tier lists",
+  "tierListLibraryEmptyTitle": "No tier lists yet",
+  "tierListLibraryEmptyHint": "Create a tier list or import a .tiers file.",
+  "createTierList": "Create tier list",
+  "importTierList": "Import .tiers",
+  "tierListName": "Tier-list name",
+  "tierListTemplate": "Template",
+  "fiveTierTemplate": "1–5 for team splitting",
+  "emptyTierTemplate": "Empty",
+  "tierListStats": "{items} players · {tiers} tiers",
+  "@tierListStats": {
+    "placeholders": {
+      "items": {
+        "type": "int"
+      },
+      "tiers": {
+        "type": "int"
+      }
+    }
+  },
+  "tierListCreated": "Tier list created",
+  "tierListSaveError": "Could not save tier list",
+  "tierListImportError": "Could not read this .tiers file",
+  "tierListLimitReached": "You can save up to 30 tier lists. Delete one to add another.",
+  "tierListImportedItemsSkipped": "Some non-text entries were skipped during import.",
+  "openTierList": "Open",
+  "duplicateTierList": "Duplicate",
+  "exportTierList": "Export",
+  "renameTierList": "Rename tier list",
+  "deleteTierList": "Delete tier list",
+  "confirmDeleteTierListTitle": "Delete tier list?",
+  "confirmDeleteTierListMessage": "This action cannot be undone.",
+  "tierListDeleted": "Tier list deleted",
+  "tierListDeleteUndone": "Tier list restored",
+  "tierListTitle": "Tier-list title",
+  "addTier": "Add tier",
+  "tierName": "Tier name",
+  "tierColor": "Tier color",
+  "editTier": "Edit tier",
+  "insertTierAbove": "Insert tier above",
+  "insertTierBelow": "Insert tier below",
+  "moveTierUp": "Move up",
+  "moveTierDown": "Move down",
+  "clearTier": "Clear tier",
+  "deleteTier": "Delete tier",
+  "confirmDeleteTierTitle": "Delete tier?",
+  "confirmDeleteTierMessage": "Its players will move to Unranked.",
+  "unranked": "Unranked",
+  "addItems": "Add to list",
+  "addItemsTitle": "Add players",
+  "addItemsHint": "Enter one player per line (1–30 characters).",
+  "duplicateItemsAllowed": "Duplicate names are allowed.",
+  "editItem": "Edit text",
+  "moveItemToTier": "Move to tier…",
+  "deleteItem": "Delete player",
+  "confirmDeleteItemTitle": "Delete player?",
+  "tierListPlacedCount": "Placed {placed} of {total}",
+  "@tierListPlacedCount": {
+    "placeholders": {
+      "placed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "gridColumns": "Grid columns",
+  "exportOptions": "Export tier list",
+  "shareFile": "Share…",
+  "saveFile": "Save to file…",
+  "savedIndicator": "Saved",
+  "savingIndicator": "Saving…",
+  "tierLimitReached": "A tier list can contain up to 12 tiers.",
+  "itemLimitReached": "A tier list can contain up to 200 players.",
+  "invalidTierData": "Check the tier name, text, or color value.",
+  "tierListRenamed": "Tier list renamed",
   "addPlayersToTiers": "Add players to the appropriate tiers.",
   "presentPlayers": "Present: {present} of {total}",
   "@presentPlayers": {
