@@ -45,9 +45,9 @@ void main() {
         'b',
       ]);
       expect(current.current.teams[1].players.map((player) => player.id), [
+        'a',
         'c',
         'd',
-        'a',
       ]);
       expect(current.current.teams.map((team) => team.strength), [3, 7]);
       expect(

@@ -157,6 +157,7 @@ class ManualTeamsController extends Notifier<ManualTeamsState> {
         if (index >= 0) {
           final players = List<Player>.of(team.players);
           selected = players.removeAt(index);
+          _sortByTier(players);
           return team.copyWith(
             players: players,
             strength: _strength(players, team.strength),
@@ -170,12 +171,30 @@ class ManualTeamsController extends Notifier<ManualTeamsState> {
       teams: teams.map((team) {
         if (team.number != move.targetTeamNumber) return team;
         final players = [...team.players, selected!];
+        _sortByTier(players);
         return team.copyWith(
           players: players,
           strength: _strength(players, team.strength),
         );
       }).toList(),
     );
+  }
+
+  void _sortByTier(List<Player> players) {
+    final indexedPlayers = players.indexed.toList();
+    indexedPlayers.sort((left, right) {
+      final leftTier = left.$2.tier;
+      final rightTier = right.$2.tier;
+      if (leftTier != rightTier) {
+        if (leftTier == null) return 1;
+        if (rightTier == null) return -1;
+        return rightTier.compareTo(leftTier);
+      }
+      return left.$1.compareTo(right.$1);
+    });
+    players
+      ..clear()
+      ..addAll(indexedPlayers.map((entry) => entry.$2));
   }
 
   int _strength(List<Player> players, int fallback) {
