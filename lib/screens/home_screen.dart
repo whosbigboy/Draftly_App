@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_localizations.dart';
+import '../models/tier_list_document.dart';
 import '../state/app_settings_provider.dart';
 import '../state/app_version_provider.dart';
 import '../state/saved_schedules_provider.dart';
@@ -98,9 +99,7 @@ class HomeScreen extends ConsumerWidget {
             icon: Icons.groups,
             title: l10n.teamsFromTierList,
             description: l10n.teamsFromTierListDescription,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const TierModeScreen()),
-            ),
+            onTap: () => _openTierMode(context),
           );
           return ListView(
             padding: const EdgeInsets.all(20),
@@ -179,6 +178,20 @@ class HomeScreen extends ConsumerWidget {
             ],
           );
         },
+      ),
+    );
+  }
+
+  Future<void> _openTierMode(BuildContext context) async {
+    final document = await Navigator.of(context).push<TierListDocument>(
+      MaterialPageRoute<TierListDocument>(
+        builder: (_) => const TierListsScreen(selecting: true),
+      ),
+    );
+    if (document == null || !context.mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => TierModeScreen(initialDocument: document),
       ),
     );
   }

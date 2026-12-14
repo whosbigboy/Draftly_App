@@ -26,20 +26,23 @@ void main() {
     final oldFile = _file('Old list', {
       '1': ['Old player', 'Second player'],
     });
-
     final newFile = _file('New title', {
       '2': ['New player', 'Another player'],
     });
+    await _seedLibrary(newFile);
     final service = _FakeTierModeFileService(oldFile, replacement: newFile);
     await tester.pumpWidget(_app(service));
     await tester.pumpAndSettle();
 
-    final button = find.byTooltip('Другой файл .tiers');
+    final button = find.byTooltip('Другой тир-лист');
     final appBar = tester.getRect(find.byType(AppBar));
     expect(tester.getRect(button).right, closeTo(appBar.right, 1));
     expect(find.text('Old player'), findsOneWidget);
 
     await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.text('New title'), findsOneWidget);
+    await tester.tap(find.text('New title'));
     await tester.pumpAndSettle();
 
     expect(find.text('New player'), findsOneWidget);
@@ -64,19 +67,13 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.byTooltip('Сохранить в мои тир-листы'), findsOneWidget);
-    expect(
-      (await SharedPreferences.getInstance()).getString(
-        SharedPreferencesTierListRepository.storageKey,
-      ),
-      isNull,
-    );
-    expect(service.pickCount, 1);
+    expect(find.byTooltip('Сохранить в мои тир-листы'), findsNothing);
+    expect(service.pickCount, 0);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets(
-    'file button fits a 320dp screen at 2x text scale in both themes',
+    'tier-list button fits a 320dp screen at 2x text scale in both themes',
     (tester) async {
       tester.view.physicalSize = const Size(640, 1280);
       tester.view.devicePixelRatio = 2;
@@ -95,14 +92,14 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        final button = find.byTooltip('Другой файл .tiers');
+        final button = find.byTooltip('Другой тир-лист');
         expect(tester.getRect(button).right, closeTo(320, 1));
         expect(tester.takeException(), isNull);
       }
     },
   );
 
-  testWidgets('cancelled selection leaves the current file unchanged', (
+  testWidgets('cancelled library selection leaves the current list unchanged', (
     tester,
   ) async {
     final oldFile = _file('Old list', {
@@ -111,14 +108,14 @@ void main() {
     final service = _FakeTierModeFileService(oldFile, replacement: null);
     await tester.pumpWidget(_app(service));
     await tester.pumpAndSettle();
-    expect(find.text('Загрузить'), findsNothing);
-
-    await tester.tap(find.byTooltip('Другой файл .tiers'));
+    await tester.tap(find.byTooltip('Другой тир-лист'));
+    await tester.pumpAndSettle();
+    expect(find.text('Тир-листы'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.arrow_back));
     await tester.pumpAndSettle();
 
     expect(find.text('Old player'), findsOneWidget);
-    expect(find.text('Новый игрок'), findsNothing);
-    expect(find.text('Загрузить'), findsNothing);
+    expect(service.pickCount, 0);
   });
 
   testWidgets(
@@ -133,6 +130,7 @@ void main() {
           '1': ['New player'],
         }),
       );
+      await _seedLibrary(service.replacement!);
       await tester.pumpWidget(_app(service));
       await tester.pumpAndSettle();
 
@@ -140,7 +138,9 @@ void main() {
         find.byKey(const ValueKey('present_tier_player_tier-player-0')),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Другой файл .tiers'));
+      await tester.tap(find.byTooltip('Другой тир-лист'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('New list'));
       await tester.pumpAndSettle();
       expect(
         find.text('Текущие изменения будут потеряны. Загрузить другой файл?'),
@@ -166,6 +166,7 @@ void main() {
         '3': ['New player'],
       }),
     );
+    await _seedLibrary(service.replacement!);
     await tester.pumpWidget(_app(service));
     await tester.pumpAndSettle();
 
@@ -173,7 +174,9 @@ void main() {
       find.byKey(const ValueKey('present_tier_player_tier-player-0')),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Другой файл .tiers'));
+    await tester.tap(find.byTooltip('Другой тир-лист'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('New list'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Загрузить'));
     await tester.pumpAndSettle();
@@ -181,30 +184,27 @@ void main() {
     expect(find.text('New player'), findsOneWidget);
     expect(find.text('Old player'), findsNothing);
     expect(find.text('Присутствуют: 1 из 1'), findsOneWidget);
-    expect(find.byTooltip('Сохранить в мои тир-листы'), findsOneWidget);
+    expect(find.byTooltip('Сохранить в мои тир-листы'), findsNothing);
   });
 
-  testWidgets('import errors are shown without replacing current players', (
+  testWidgets('replacement choices are saved lists, not system file picker', (
     tester,
   ) async {
     final oldFile = _file('Old list', {
       '1': ['Old player'],
     });
-    final service = _FakeTierModeFileService(
-      oldFile,
-      replacement: null,
-      pickError: const FormatException('bad extension'),
-    );
+    final service = _FakeTierModeFileService(oldFile, replacement: null);
     await tester.pumpWidget(_app(service));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Другой файл .tiers'));
+    await tester.tap(find.byTooltip('Другой тир-лист'));
     await tester.pumpAndSettle();
 
-    expect(
-      find.textContaining('Не удалось прочитать файл .tiers'),
-      findsOneWidget,
-    );
+    expect(find.text('Тир-листы'), findsOneWidget);
+    expect(find.text('Импортировать .tiers'), findsOneWidget);
+    expect(service.pickCount, 0);
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
     expect(find.text('Old player'), findsOneWidget);
   });
 
@@ -231,6 +231,25 @@ void main() {
     },
   );
 
+  test('replaceFromDocument loads a library entry as a clean session', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final document = _file('Library list', {
+      '3': ['Player from library'],
+    }).document;
+
+    container
+        .read(tierModeSessionProvider.notifier)
+        .replaceFromDocument(document);
+
+    final session = container.read(tierModeSessionProvider);
+    expect(session.title, 'Library list');
+    expect(session.source, 'library');
+    expect(session.canSaveToLibrary, isFalse);
+    expect(session.tiers[3]!.single.name, 'Player from library');
+    expect(session.isModified, isFalse);
+  });
+
   test('file service rejects invalid extensions and damaged archives', () {
     const service = PlatformTierModeFileService();
     expect(
@@ -242,6 +261,17 @@ void main() {
       throwsFormatException,
     );
   });
+}
+
+Future<void> _seedLibrary(TierModeFile file) async {
+  final preferences = await SharedPreferences.getInstance();
+  await preferences.setString(
+    SharedPreferencesTierListRepository.storageKey,
+    jsonEncode({
+      'schemaVersion': SharedPreferencesTierListRepository.currentSchemaVersion,
+      'tierLists': [file.document.toJson()],
+    }),
+  );
 }
 
 Widget _app(
@@ -299,21 +329,15 @@ TierModeFile _file(String title, Map<String, List<String>> tiers) {
 }
 
 class _FakeTierModeFileService implements TierModeFileService {
-  _FakeTierModeFileService(
-    this.initialFile, {
-    required this.replacement,
-    this.pickError,
-  });
+  _FakeTierModeFileService(this.initialFile, {required this.replacement});
 
   final TierModeFile initialFile;
   final TierModeFile? replacement;
-  final Object? pickError;
   int pickCount = 0;
 
   @override
   Future<TierModeFile?> pickAndParse() async {
     pickCount++;
-    if (pickError != null) throw pickError!;
     return replacement;
   }
 

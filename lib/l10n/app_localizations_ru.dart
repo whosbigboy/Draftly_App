@@ -120,7 +120,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get saveToMyTierLists => 'Сохранить в мои тир-листы';
 
   @override
-  String get anotherTiersFile => 'Другой файл .tiers';
+  String get anotherTiersFile => 'Другой тир-лист';
 
   @override
   String get replaceTierSessionMessage =>

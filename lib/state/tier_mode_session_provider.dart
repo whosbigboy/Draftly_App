@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/player.dart';
+import '../models/tier_list.dart';
 import '../models/tier_list_document.dart';
 import '../services/tier_mode_file_service.dart';
 import 'tier_presence_provider.dart';
@@ -48,6 +49,7 @@ class TierModeSessionController extends Notifier<TierModeSessionState> {
   void replaceFromFile(
     TierModeFile file, {
     Map<int, int> weightOverrides = const {},
+    String source = 'file',
   }) {
     final tiers = <int, List<Player>>{
       for (var index = 1; index <= 5; index++)
@@ -95,7 +97,35 @@ class TierModeSessionController extends Notifier<TierModeSessionState> {
       },
       weights: Map.unmodifiable(weights),
       participatingTiers: Set.unmodifiable(participating),
-      source: 'file',
+      source: source,
+    );
+  }
+
+  void replaceFromDocument(TierListDocument document) {
+    final tiers = <int, List<Player>>{
+      for (var index = 1; index <= 5; index++) index: <Player>[],
+    };
+    for (var index = 0; index < document.tiers.length; index++) {
+      final definition = document.tiers[index];
+      final label = int.tryParse(definition.label);
+      final tier = label != null && label >= 1 && label <= 5
+          ? label
+          : index + 1;
+      if (tier > 5) continue;
+      for (final itemId in definition.itemIds) {
+        final item = document.items[itemId];
+        if (item != null) {
+          tiers[tier]!.add(Player(name: item.text, tier: tier, id: itemId));
+        }
+      }
+    }
+    replaceFromFile(
+      TierModeFile(
+        document: document,
+        tierList: TierList(tiers: tiers),
+        fileName: document.title,
+      ),
+      source: 'library',
     );
   }
 

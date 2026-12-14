@@ -118,7 +118,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveToMyTierLists => 'Save to my tier lists';
 
   @override
-  String get anotherTiersFile => 'Another .tiers file';
+  String get anotherTiersFile => 'Choose another tier list';
 
   @override
   String get replaceTierSessionMessage =>

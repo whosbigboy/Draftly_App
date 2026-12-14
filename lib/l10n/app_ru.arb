@@ -40,7 +40,7 @@
   "tierSettingsLoadError": "Не удалось загрузить сохранённые настройки весов.",
   "tierSettingsSaveError": "Не удалось сохранить настройки деления.",
   "saveToMyTierLists": "Сохранить в мои тир-листы",
-  "anotherTiersFile": "Другой файл .tiers",
+  "anotherTiersFile": "Другой тир-лист",
   "replaceTierSessionMessage": "Текущие изменения будут потеряны. Загрузить другой файл?",
   "load": "Загрузить",
   "changeTeamColor": "Изменить цвет команды {teamName}",

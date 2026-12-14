@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/app_localizations.dart';
 import '../models/player.dart';
 import '../models/tier_list.dart';
+import '../models/tier_list_document.dart';
 import '../services/text_players_parser.dart';
 import '../state/tier_lists_provider.dart';
 import '../state/tier_mode_session_provider.dart';
@@ -13,9 +14,12 @@ import '../widgets/player_rename_dialog.dart';
 import '../widgets/tier_split_controls.dart';
 import 'result_screen.dart';
 import 'tier_editor_screen.dart';
+import 'tier_lists_screen.dart';
 
 class TierModeScreen extends ConsumerStatefulWidget {
-  const TierModeScreen({super.key});
+  const TierModeScreen({super.key, this.initialDocument});
+
+  final TierListDocument? initialDocument;
 
   @override
   ConsumerState<TierModeScreen> createState() => _TierModeScreenState();
@@ -89,8 +93,13 @@ class _TierModeScreenState extends ConsumerState<TierModeScreen> {
       _weightControllers[index].text =
           '${preferences.getInt('tier_weight_${index + 1}') ?? index + 1}';
     }
-    final lastPath = preferences.getString('last_tiers_file_path');
-    if (lastPath != null) {
+    if (widget.initialDocument != null) {
+      ref
+          .read(tierModeSessionProvider.notifier)
+          .replaceFromDocument(widget.initialDocument!);
+      _applyReplacement();
+    } else if (preferences.getString('last_tiers_file_path')
+        case final lastPath?) {
       await _loadTiersPath(lastPath, showError: false);
     }
     if (mounted) setState(() => _loading = false);
@@ -231,43 +240,36 @@ class _TierModeScreenState extends ConsumerState<TierModeScreen> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _pickAnotherFile() async {
+  Future<void> _chooseAnotherTierList() async {
     final l10n = AppLocalizations.of(context);
-    try {
-      final session = ref.read(tierModeSessionProvider.notifier);
-      final file = await session.pickFile();
-      if (!mounted || file == null) return;
-      if (ref.read(tierModeSessionProvider).isModified || _manualModified) {
-        final confirmed = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            content: Text(l10n.replaceTierSessionMessage),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: Text(l10n.cancel),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(l10n.load),
-              ),
-            ],
-          ),
-        );
-        if (confirmed != true || !mounted) return;
-      }
-      session.replaceFromFile(file);
-      _applyReplacement();
-      _manualModified = false;
-      if (file.path != null) {
-        final preferences = await SharedPreferences.getInstance();
-        await preferences.setString('last_tiers_file_path', file.path!);
-      }
-    } on FormatException catch (error) {
-      if (mounted) _error('${l10n.tierListImportError}: ${error.message}');
-    } on Object {
-      if (mounted) _error(l10n.tierListImportError);
+    final document = await Navigator.of(context).push<TierListDocument>(
+      MaterialPageRoute<TierListDocument>(
+        builder: (_) => const TierListsScreen(selecting: true),
+      ),
+    );
+    if (!mounted || document == null) return;
+    if (ref.read(tierModeSessionProvider).isModified || _manualModified) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          content: Text(l10n.replaceTierSessionMessage),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.load),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
     }
+    ref.read(tierModeSessionProvider.notifier).replaceFromDocument(document);
+    _applyReplacement();
+    _manualModified = false;
   }
 
   Future<void> _saveToLibrary() async {
@@ -406,8 +408,8 @@ class _TierModeScreenState extends ConsumerState<TierModeScreen> {
             child: IconButton(
               tooltip: AppLocalizations.of(context).anotherTiersFile,
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              onPressed: _pickAnotherFile,
-              icon: const Icon(Icons.file_open_outlined),
+              onPressed: _chooseAnotherTierList,
+              icon: const Icon(Icons.list_alt_outlined),
             ),
           ),
         ],

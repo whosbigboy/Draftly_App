@@ -40,7 +40,7 @@
   "tierSettingsLoadError": "Could not load saved tier weights.",
   "tierSettingsSaveError": "Could not save split settings.",
   "saveToMyTierLists": "Save to my tier lists",
-  "anotherTiersFile": "Another .tiers file",
+  "anotherTiersFile": "Choose another tier list",
   "replaceTierSessionMessage": "Current changes will be lost. Load another file?",
   "load": "Load",
   "changeTeamColor": "Change color of team {teamName}",

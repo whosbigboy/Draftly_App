@@ -9,7 +9,9 @@ import '../state/tier_lists_provider.dart';
 import 'tier_list_editor_screen.dart';
 
 class TierListsScreen extends ConsumerWidget {
-  const TierListsScreen({super.key});
+  const TierListsScreen({super.key, this.selecting = false});
+
+  final bool selecting;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -26,6 +28,7 @@ class TierListsScreen extends ConsumerWidget {
         data: (data) => _TierListsBody(
           lists: data.lists,
           hasCorruptRecords: data.hasCorruptRecords,
+          selecting: selecting,
           onCreate: () => _create(context, ref),
           onImport: () => _import(context, ref),
           onOpen: (document) => _open(context, document),
@@ -248,6 +251,10 @@ class TierListsScreen extends ConsumerWidget {
   }
 
   void _open(BuildContext context, TierListDocument document) {
+    if (selecting) {
+      Navigator.of(context).pop(document);
+      return;
+    }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => TierListEditorScreen(document: document),
@@ -279,6 +286,7 @@ class _TierListsBody extends StatelessWidget {
   const _TierListsBody({
     required this.lists,
     required this.hasCorruptRecords,
+    required this.selecting,
     required this.onCreate,
     required this.onImport,
     required this.onOpen,
@@ -291,6 +299,7 @@ class _TierListsBody extends StatelessWidget {
 
   final List<TierListDocument> lists;
   final bool hasCorruptRecords;
+  final bool selecting;
   final VoidCallback onCreate;
   final VoidCallback onImport;
   final ValueChanged<TierListDocument> onOpen;
@@ -385,6 +394,7 @@ class _TierListsBody extends StatelessWidget {
             ),
             child: _TierListCard(
               document: document,
+              selecting: selecting,
               onOpen: () => onOpen(document),
               onRename: () => onRename(document),
               onDuplicate: () => onDuplicate(document),
@@ -400,6 +410,7 @@ class _TierListsBody extends StatelessWidget {
 class _TierListCard extends StatelessWidget {
   const _TierListCard({
     required this.document,
+    required this.selecting,
     required this.onOpen,
     required this.onRename,
     required this.onDuplicate,
@@ -408,6 +419,7 @@ class _TierListCard extends StatelessWidget {
   });
 
   final TierListDocument document;
+  final bool selecting;
   final VoidCallback onOpen;
   final VoidCallback onRename;
   final VoidCallback onDuplicate;
@@ -436,33 +448,34 @@ class _TierListCard extends StatelessWidget {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
-                  PopupMenuButton<_TierListAction>(
-                    tooltip: l10n.moreOptions,
-                    onSelected: (action) {
-                      switch (action) {
-                        case _TierListAction.open:
-                          onOpen();
-                        case _TierListAction.rename:
-                          onRename();
-                        case _TierListAction.duplicate:
-                          onDuplicate();
-                        case _TierListAction.export:
-                          onExport();
-                        case _TierListAction.delete:
-                          onDelete();
-                      }
-                    },
-                    itemBuilder: (context) => [
-                      _menuItem(_TierListAction.open, l10n.openTierList),
-                      _menuItem(_TierListAction.rename, l10n.renameTierList),
-                      _menuItem(
-                        _TierListAction.duplicate,
-                        l10n.duplicateTierList,
-                      ),
-                      _menuItem(_TierListAction.export, l10n.exportTierList),
-                      _menuItem(_TierListAction.delete, l10n.deleteTierList),
-                    ],
-                  ),
+                  if (!selecting)
+                    PopupMenuButton<_TierListAction>(
+                      tooltip: l10n.moreOptions,
+                      onSelected: (action) {
+                        switch (action) {
+                          case _TierListAction.open:
+                            onOpen();
+                          case _TierListAction.rename:
+                            onRename();
+                          case _TierListAction.duplicate:
+                            onDuplicate();
+                          case _TierListAction.export:
+                            onExport();
+                          case _TierListAction.delete:
+                            onDelete();
+                        }
+                      },
+                      itemBuilder: (context) => [
+                        _menuItem(_TierListAction.open, l10n.openTierList),
+                        _menuItem(_TierListAction.rename, l10n.renameTierList),
+                        _menuItem(
+                          _TierListAction.duplicate,
+                          l10n.duplicateTierList,
+                        ),
+                        _menuItem(_TierListAction.export, l10n.exportTierList),
+                        _menuItem(_TierListAction.delete, l10n.deleteTierList),
+                      ],
+                    ),
                 ],
               ),
               Text(

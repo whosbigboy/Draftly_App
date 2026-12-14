@@ -305,7 +305,7 @@ abstract class AppLocalizations {
   /// No description provided for @anotherTiersFile.
   ///
   /// In en, this message translates to:
-  /// **'Another .tiers file'**
+  /// **'Choose another tier list'**
   String get anotherTiersFile;
 
   /// No description provided for @replaceTierSessionMessage.
