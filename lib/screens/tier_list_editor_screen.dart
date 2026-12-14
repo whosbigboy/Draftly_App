@@ -508,6 +508,14 @@ class _TierListEditorScreenState extends ConsumerState<TierListEditorScreen> {
       builder: (context) => SafeArea(
         child: Wrap(
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Text(
+                item.text,
+                style: Theme.of(context).textTheme.titleMedium,
+                softWrap: true,
+              ),
+            ),
             _actionTile(
               context: context,
               icon: Icons.edit,

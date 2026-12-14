@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/tier_list_document.dart';
+import 'auto_fit_text.dart';
 
 class TierListBoard extends StatelessWidget {
   const TierListBoard({
@@ -134,27 +135,22 @@ class _TierRow extends StatelessWidget {
                   child: InkWell(
                     onTap: onTap,
                     child: Padding(
-                      padding: const EdgeInsets.all(4),
-                      child: Center(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxWidth: cellWidth - 8,
-                              maxHeight: height - 8,
-                            ),
-                            child: Text(
-                              tier.label,
-                              maxLines: 3,
-                              textAlign: TextAlign.center,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: _contrastColor(background),
-                                fontWeight: FontWeight.bold,
-                                fontSize: 24,
-                              ),
-                            ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 2,
+                      ),
+                      child: SizedBox(
+                        width: cellWidth - 8,
+                        height: height - 4,
+                        child: AutoFitText(
+                          text: tier.label,
+                          style: TextStyle(
+                            color: _contrastColor(background),
+                            fontWeight: FontWeight.bold,
                           ),
+                          baseFontSize: 24,
+                          minimumFontSize: 8,
+                          maxLines: 3,
                         ),
                       ),
                     ),
@@ -418,23 +414,25 @@ class _DraggableItemCell extends StatelessWidget {
       child: Container(
         width: width,
         height: height,
-        padding: const EdgeInsets.all(4),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: const Color(0xFF24282D),
           border: Border.all(color: Colors.white24, width: 0.5),
         ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: SizedBox(
-            width: width - 8,
-            child: Text(
-              item!.text,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white, fontSize: 14),
+        child: SizedBox(
+          width: width - 8,
+          height: height - 4,
+          child: AutoFitText(
+            text: item!.text,
+            textKey: ValueKey('tier_item_text_$id'),
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
             ),
+            baseFontSize: 16,
+            minimumFontSize: 6,
+            maxLines: 4,
           ),
         ),
       ),
@@ -448,20 +446,24 @@ class _DraggableItemCell extends StatelessWidget {
         targetTierId: targetTierId,
         targetIndex: index,
       ),
-      builder: (context, candidates, rejected) => LongPressDraggable<String>(
-        data: id,
-        onDragEnd: (_) => onDragEnd(),
-        feedback: Material(color: Colors.transparent, child: tile(0.9)),
-        childWhenDragging: tile(0.28),
-        child: InkWell(
-          onTap: () => onTap(id),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: candidates.isEmpty
-                  ? null
-                  : Border.all(color: Colors.lightBlueAccent, width: 2),
+      builder: (context, candidates, rejected) => Tooltip(
+        message: item!.text,
+        triggerMode: TooltipTriggerMode.longPress,
+        child: LongPressDraggable<String>(
+          data: id,
+          onDragEnd: (_) => onDragEnd(),
+          feedback: Material(color: Colors.transparent, child: tile(0.9)),
+          childWhenDragging: tile(0.28),
+          child: InkWell(
+            onTap: () => onTap(id),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: candidates.isEmpty
+                    ? null
+                    : Border.all(color: Colors.lightBlueAccent, width: 2),
+              ),
+              child: tile(1),
             ),
-            child: tile(1),
           ),
         ),
       ),
