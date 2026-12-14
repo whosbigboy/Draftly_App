@@ -17,6 +17,9 @@ class TierEditor extends ConsumerWidget {
     this.addControllers,
     this.onAddPlayer,
     this.onManualPlayersChanged,
+    this.participatingTiers = const <int>{1, 2, 3, 4, 5},
+    this.onTierParticipationChanged,
+    this.onPresenceChanged,
   });
 
   final List<TextEditingController> controllers;
@@ -28,6 +31,9 @@ class TierEditor extends ConsumerWidget {
   final List<TextEditingController>? addControllers;
   final void Function(int tier, String name)? onAddPlayer;
   final VoidCallback? onManualPlayersChanged;
+  final Set<int> participatingTiers;
+  final ValueChanged<int>? onTierParticipationChanged;
+  final VoidCallback? onPresenceChanged;
 
   static const _colors = [
     Colors.red,
@@ -50,12 +56,21 @@ class TierEditor extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 4,
                     children: [
                       Chip(
                         label: Text('Тир ${index + 1}'),
                         avatar: CircleAvatar(backgroundColor: _colors[index]),
                       ),
+                      if (importedTiers != null)
+                        Switch(
+                          key: ValueKey('participating_tier_${index + 1}'),
+                          value: participatingTiers.contains(index + 1),
+                          onChanged: (_) =>
+                              onTierParticipationChanged?.call(index + 1),
+                        ),
                       if (importedTiers != null)
                         IconButton(
                           tooltip: editingTiers.contains(index + 1)
@@ -124,9 +139,12 @@ class TierEditor extends ConsumerWidget {
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              onChanged: (_) => ref
-                                  .read(tierPresenceProvider.notifier)
-                                  .toggle(player.id!),
+                              onChanged: (_) {
+                                ref
+                                    .read(tierPresenceProvider.notifier)
+                                    .toggle(player.id!);
+                                onPresenceChanged?.call();
+                              },
                             ),
                     ),
                   if (editingTiers.contains(index + 1))

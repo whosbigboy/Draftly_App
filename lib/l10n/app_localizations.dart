@@ -302,6 +302,48 @@ abstract class AppLocalizations {
   /// **'Save to my tier lists'**
   String get saveToMyTierLists;
 
+  /// No description provided for @anotherTiersFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Another .tiers file'**
+  String get anotherTiersFile;
+
+  /// No description provided for @replaceTierSessionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Current changes will be lost. Load another file?'**
+  String get replaceTierSessionMessage;
+
+  /// No description provided for @load.
+  ///
+  /// In en, this message translates to:
+  /// **'Load'**
+  String get load;
+
+  /// No description provided for @changeTeamColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Change color of team {teamName}'**
+  String changeTeamColor(String teamName);
+
+  /// No description provided for @confirmSwapColorsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap team colors?'**
+  String get confirmSwapColorsTitle;
+
+  /// No description provided for @confirmSwapColorsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'“{teamA}” and “{teamB}” will swap colors.'**
+  String confirmSwapColorsMessage(String teamA, String teamB);
+
+  /// No description provided for @swapColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap'**
+  String get swapColors;
+
   /// No description provided for @tierListSaved.
   ///
   /// In en, this message translates to:

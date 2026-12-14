@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/team.dart';
-import '../models/team_color.dart';
+import 'team_color_marker.dart';
 
 class TeamRosterCard extends StatelessWidget {
   const TeamRosterCard({
@@ -12,6 +12,7 @@ class TeamRosterCard extends StatelessWidget {
     required this.playersCountLabel,
     required this.tierLabel,
     this.onRename,
+    this.onColorPressed,
   });
 
   final Team team;
@@ -20,6 +21,7 @@ class TeamRosterCard extends StatelessWidget {
   final String playersCountLabel;
   final String Function(int tier) tierLabel;
   final VoidCallback? onRename;
+  final VoidCallback? onColorPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -32,30 +34,7 @@ class TeamRosterCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Container(
-                  width: 20,
-                  height: 20,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: team.color.isMulticolor
-                        ? null
-                        : Color(team.color.argb),
-                    gradient: team.color.isMulticolor
-                        ? const LinearGradient(
-                            colors: [
-                              Colors.red,
-                              Colors.yellow,
-                              Colors.green,
-                              Colors.blue,
-                            ],
-                          )
-                        : null,
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outline,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
+                TeamColorMarker(team: team, onPressed: onColorPressed),
                 Expanded(
                   child: Text(
                     teamName,

@@ -118,6 +118,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveToMyTierLists => 'Save to my tier lists';
 
   @override
+  String get anotherTiersFile => 'Another .tiers file';
+
+  @override
+  String get replaceTierSessionMessage =>
+      'Current changes will be lost. Load another file?';
+
+  @override
+  String get load => 'Load';
+
+  @override
+  String changeTeamColor(String teamName) {
+    return 'Change color of team $teamName';
+  }
+
+  @override
+  String get confirmSwapColorsTitle => 'Swap team colors?';
+
+  @override
+  String confirmSwapColorsMessage(String teamA, String teamB) {
+    return '“$teamA” and “$teamB” will swap colors.';
+  }
+
+  @override
+  String get swapColors => 'Swap';
+
+  @override
   String get tierListSaved => 'Tier list saved';
 
   @override

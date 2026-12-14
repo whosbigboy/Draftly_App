@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/standing_row.dart';
 import '../models/team.dart';
-import '../models/team_color.dart';
+import 'team_color_marker.dart';
 
 class TeamStandingsTable extends StatelessWidget {
   const TeamStandingsTable({
@@ -12,6 +12,7 @@ class TeamStandingsTable extends StatelessWidget {
     required this.hasResults,
     required this.languageCode,
     required this.onTeamNamePressed,
+    required this.onTeamColorPressed,
   });
 
   final List<StandingRow> standings;
@@ -19,6 +20,7 @@ class TeamStandingsTable extends StatelessWidget {
   final bool hasResults;
   final String languageCode;
   final ValueChanged<Team> onTeamNamePressed;
+  final ValueChanged<Team> onTeamColorPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -78,26 +80,9 @@ class TeamStandingsTable extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(vertical: 6),
                       child: Row(
                         children: [
-                          Container(
-                            width: 18,
-                            height: 18,
-                            margin: const EdgeInsets.only(right: 5),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: team.color.isMulticolor
-                                  ? const LinearGradient(
-                                      colors: [
-                                        Colors.red,
-                                        Colors.yellow,
-                                        Colors.green,
-                                        Colors.blue,
-                                      ],
-                                    )
-                                  : null,
-                              color: team.color.isMulticolor
-                                  ? null
-                                  : Color(team.color.argb),
-                            ),
+                          TeamColorMarker(
+                            team: team,
+                            onPressed: () => onTeamColorPressed(team),
                           ),
                           Expanded(
                             child: InkWell(

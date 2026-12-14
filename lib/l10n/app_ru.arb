@@ -40,6 +40,30 @@
   "tierSettingsLoadError": "Не удалось загрузить сохранённые настройки весов.",
   "tierSettingsSaveError": "Не удалось сохранить настройки деления.",
   "saveToMyTierLists": "Сохранить в мои тир-листы",
+  "anotherTiersFile": "Другой файл .tiers",
+  "replaceTierSessionMessage": "Текущие изменения будут потеряны. Загрузить другой файл?",
+  "load": "Загрузить",
+  "changeTeamColor": "Изменить цвет команды {teamName}",
+  "@changeTeamColor": {
+    "placeholders": {
+      "teamName": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmSwapColorsTitle": "Поменять цвета местами?",
+  "confirmSwapColorsMessage": "Команды «{teamA}» и «{teamB}» поменяются цветами.",
+  "@confirmSwapColorsMessage": {
+    "placeholders": {
+      "teamA": {
+        "type": "String"
+      },
+      "teamB": {
+        "type": "String"
+      }
+    }
+  },
+  "swapColors": "Поменять",
   "tierListSaved": "Тир-лист сохранён",
   "defaultImportedTierListTitle": "Тир-лист {date}",
   "@defaultImportedTierListTitle": {

@@ -160,8 +160,11 @@ void main() {
     );
     await tester.tap(find.byTooltip('Копировать'));
     await tester.pumpAndSettle();
-    expect(copiedText, contains('Игра 1: Blue 1:0 Red'));
-    expect(copiedText, contains('⚽ A Player (ассист: C Player) — Blue'));
+    expect(copiedText, contains('Игра 1: Blue (синие) 1:0 Red (красные)'));
+    expect(
+      copiedText,
+      contains('⚽ A Player (ассист: C Player) — Blue (синие)'),
+    );
 
     await tester.tap(find.text('Таблица'));
     await tester.pumpAndSettle();
@@ -702,7 +705,7 @@ void main() {
     await tester.tap(find.byTooltip('Копировать'));
     await tester.pumpAndSettle();
 
-    expect(copiedText, contains('Игра 1: Blue 0:0 Red'));
+    expect(copiedText, contains('Игра 1: Blue (синие) 0:0 Red (красные)'));
     expect(copiedText, isNot(contains('Сыграно')));
   });
 

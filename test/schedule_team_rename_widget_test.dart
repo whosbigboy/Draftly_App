@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:draftly_app/l10n/app_localizations.dart';
+import 'package:draftly_app/models/match.dart';
 import 'package:draftly_app/models/player.dart';
 import 'package:draftly_app/models/saved_schedule.dart';
 import 'package:draftly_app/models/schedule_settings.dart';
@@ -71,6 +72,64 @@ void main() {
     expect((teams.first as Map)['name'], 'Persisted name');
   });
 
+  testWidgets(
+    'swapping team colors auto-saves without resetting match results',
+    (tester) async {
+      final savedSchedule = _savedSchedule(
+        matches: [
+          const SavedMatch(
+            slotNumber: 1,
+            fieldNumber: 1,
+            match: Match(
+              id: 1,
+              teamA: 1,
+              teamB: 2,
+              goals: [Goal(teamId: 1)],
+              isPlayed: true,
+            ),
+          ),
+        ],
+      );
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setBool('name_teams_by_color', true);
+      await preferences.setString(
+        'draftly_saved_schedules',
+        jsonEncode({
+          'schemaVersion': 2,
+          'schedules': [savedSchedule.toJson()],
+        }),
+      );
+      await tester.pumpWidget(_app(_schedule(savedSchedule: savedSchedule)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Составы'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('change_team_color_1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('красные · 2'));
+      await tester.pumpAndSettle();
+      expect(find.text('Поменять цвета местами?'), findsOneWidget);
+      await tester.tap(find.text('Поменять'));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 800));
+      await tester.pumpAndSettle();
+
+      final stored =
+          jsonDecode(preferences.getString('draftly_saved_schedules')!)
+              as Map<String, dynamic>;
+      final schedules = stored['schedules'] as List;
+      final saved = SavedSchedule.fromJson(
+        Map<String, Object?>.from(schedules.single as Map),
+      );
+      expect(saved.teams[0].color, TeamColor.red);
+      expect(saved.teams[1].color, TeamColor.blue);
+      expect(saved.teams[0].name, 'Красные');
+      expect(saved.teams[1].name, 'Синие');
+      expect(saved.matches.single.match.scoreA, 1);
+      expect(saved.matches.single.match.isPlayed, isTrue);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('reset in team rename dialog returns default name', (
     tester,
   ) async {
@@ -118,7 +177,7 @@ ScheduleScreen _schedule({SavedSchedule? savedSchedule}) {
   );
 }
 
-SavedSchedule _savedSchedule() {
+SavedSchedule _savedSchedule({List<SavedMatch> matches = const []}) {
   final now = DateTime.utc(2026, 12, 14);
   return SavedSchedule(
     id: 'saved-team-name',
@@ -127,7 +186,7 @@ SavedSchedule _savedSchedule() {
     updatedAt: now,
     settings: const ScheduleSettings(rounds: 1, fieldCount: 1),
     teams: _teams,
-    matches: const [],
+    matches: matches,
   );
 }
 

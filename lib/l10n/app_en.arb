@@ -40,6 +40,30 @@
   "tierSettingsLoadError": "Could not load saved tier weights.",
   "tierSettingsSaveError": "Could not save split settings.",
   "saveToMyTierLists": "Save to my tier lists",
+  "anotherTiersFile": "Another .tiers file",
+  "replaceTierSessionMessage": "Current changes will be lost. Load another file?",
+  "load": "Load",
+  "changeTeamColor": "Change color of team {teamName}",
+  "@changeTeamColor": {
+    "placeholders": {
+      "teamName": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmSwapColorsTitle": "Swap team colors?",
+  "confirmSwapColorsMessage": "“{teamA}” and “{teamB}” will swap colors.",
+  "@confirmSwapColorsMessage": {
+    "placeholders": {
+      "teamA": {
+        "type": "String"
+      },
+      "teamB": {
+        "type": "String"
+      }
+    }
+  },
+  "swapColors": "Swap",
   "tierListSaved": "Tier list saved",
   "defaultImportedTierListTitle": "Tier list {date}",
   "@defaultImportedTierListTitle": {

@@ -120,6 +120,32 @@ class AppLocalizationsRu extends AppLocalizations {
   String get saveToMyTierLists => 'Сохранить в мои тир-листы';
 
   @override
+  String get anotherTiersFile => 'Другой файл .tiers';
+
+  @override
+  String get replaceTierSessionMessage =>
+      'Текущие изменения будут потеряны. Загрузить другой файл?';
+
+  @override
+  String get load => 'Загрузить';
+
+  @override
+  String changeTeamColor(String teamName) {
+    return 'Изменить цвет команды $teamName';
+  }
+
+  @override
+  String get confirmSwapColorsTitle => 'Поменять цвета местами?';
+
+  @override
+  String confirmSwapColorsMessage(String teamA, String teamB) {
+    return 'Команды «$teamA» и «$teamB» поменяются цветами.';
+  }
+
+  @override
+  String get swapColors => 'Поменять';
+
+  @override
   String get tierListSaved => 'Тир-лист сохранён';
 
   @override

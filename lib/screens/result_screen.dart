@@ -241,6 +241,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
   Future<void> _openColorPicker(Team team) async {
     await showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       showDragHandle: true,
       builder: (context) => TeamColorPicker(
         teams: _result.teams,
@@ -578,6 +579,11 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                           onUnsavedScheduleDiscarded: ref
                               .read(manualTeamsProvider.notifier)
                               .markDraftScheduleFinished,
+                          onTeamPresentationChanged: (teams) => ref
+                              .read(manualTeamsProvider.notifier)
+                              .setResultPresentation(
+                                _result.copyWith(teams: teams),
+                              ),
                         ),
                       ),
                     );

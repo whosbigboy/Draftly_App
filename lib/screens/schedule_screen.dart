@@ -13,6 +13,7 @@ import '../models/saved_schedule.dart';
 import '../models/schedule.dart';
 import '../models/schedule_settings.dart';
 import '../models/team.dart';
+import '../models/team_color.dart';
 import '../services/player_statistics_calculator.dart';
 import '../services/saved_schedule_repository.dart';
 import '../services/schedule_generator.dart';
@@ -24,6 +25,7 @@ import '../widgets/goal_editor_sheet.dart';
 import '../widgets/player_statistics_tables.dart';
 import '../widgets/save_schedule_dialog.dart';
 import '../widgets/schedule_match_card.dart';
+import '../widgets/team_color_picker.dart';
 import '../widgets/team_rename_dialog.dart';
 import '../widgets/team_roster_card.dart';
 import '../widgets/team_standings_table.dart';
@@ -36,6 +38,7 @@ class ScheduleScreen extends ConsumerStatefulWidget {
     this.savedSchedule,
     this.onScheduleSubmitted,
     this.onUnsavedScheduleDiscarded,
+    this.onTeamPresentationChanged,
   });
 
   final List<Team> teams;
@@ -43,6 +46,7 @@ class ScheduleScreen extends ConsumerStatefulWidget {
   final SavedSchedule? savedSchedule;
   final VoidCallback? onScheduleSubmitted;
   final VoidCallback? onUnsavedScheduleDiscarded;
+  final ValueChanged<List<Team>>? onTeamPresentationChanged;
 
   @override
   ConsumerState<ScheduleScreen> createState() => _ScheduleScreenState();
@@ -397,10 +401,10 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
         l10n.gameScoreShare(
           l10n.game,
           gameNumber,
-          _teamName(teamA),
+          _teamShareName(teamA),
           match.scoreA,
           match.scoreB,
-          _teamName(teamB),
+          _teamShareName(teamB),
         ),
       );
       for (final goal in match.goals) {
@@ -414,8 +418,12 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
             : team.playerNameForId(goal.assistPlayerId);
         buffer.writeln(
           assistant == null
-              ? l10n.goalShareLine(scorer, _teamName(team))
-              : l10n.goalShareWithAssist(scorer, assistant, _teamName(team)),
+              ? l10n.goalShareLine(scorer, _teamShareName(team))
+              : l10n.goalShareWithAssist(
+                  scorer,
+                  assistant,
+                  _teamShareName(team),
+                ),
         );
       }
       gameNumber++;
@@ -432,7 +440,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
       buffer.writeln(
         l10n.standingShareLine(
           row.place,
-          _teamName(team),
+          _teamShareName(team),
           row.played,
           row.wins,
           row.draws,
@@ -447,6 +455,67 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
 
   String _teamName(Team team) =>
       team.name ?? AppLocalizations.of(context).teamNumber(team.number);
+
+  String _teamShareName(Team team) {
+    final locale = Localizations.localeOf(context).languageCode;
+    return '${_teamName(team)} (${team.color.localizedName(locale)})';
+  }
+
+  Future<void> _openColorPicker(Team team) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => TeamColorPicker(
+        teams: _teams,
+        currentTeam: team,
+        onSelected: (color, occupiedBy) async {
+          final preferences = await SharedPreferences.getInstance();
+          if (!mounted) return;
+          final locale = Localizations.localeOf(context).languageCode;
+          final nameByColor =
+              preferences.getBool('name_teams_by_color') ?? false;
+          setState(() {
+            _teams = [
+              for (final item in _teams)
+                if (occupiedBy != null &&
+                    (item.id ?? item.number) ==
+                        (occupiedBy.id ?? occupiedBy.number) &&
+                    !occupiedBy.color.isMulticolor)
+                  item.copyWith(
+                    color: team.color,
+                    name: item.isCustomName
+                        ? item.name
+                        : defaultTeamName(
+                            number: item.number,
+                            color: team.color,
+                            nameByColor: nameByColor,
+                            languageCode: locale,
+                          ),
+                  )
+                else if ((item.id ?? item.number) == (team.id ?? team.number))
+                  item.copyWith(
+                    color: color,
+                    name: item.isCustomName
+                        ? item.name
+                        : defaultTeamName(
+                            number: item.number,
+                            color: color,
+                            nameByColor: nameByColor,
+                            languageCode: locale,
+                          ),
+                  )
+                else
+                  item,
+            ];
+          });
+          widget.onTeamPresentationChanged?.call(List.unmodifiable(_teams));
+          _queueAutoSave();
+          if (sheetContext.mounted) Navigator.pop(sheetContext);
+        },
+      ),
+    );
+  }
 
   Future<void> _renameTeam(Team team) async {
     final preferences = await SharedPreferences.getInstance();
@@ -627,6 +696,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
           hasResults: hasResults,
           languageCode: languageCode,
           onTeamNamePressed: (team) => unawaited(_renameTeam(team)),
+          onTeamColorPressed: (team) => unawaited(_openColorPicker(team)),
         ),
         const SizedBox(height: 12),
         PlayerStatisticsTables(
@@ -653,6 +723,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
             playersCountLabel: l10n.playersCount(team.playerCount),
             tierLabel: l10n.playerTier,
             onRename: () => unawaited(_renameTeam(team)),
+            onColorPressed: () => unawaited(_openColorPicker(team)),
           ),
       ],
     );

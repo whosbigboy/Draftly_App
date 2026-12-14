@@ -9,6 +9,7 @@ class TierSplitControls extends StatelessWidget {
     required this.onBalanceCountChanged,
     required this.onResetWeights,
     required this.onSplit,
+    this.onWeightChanged,
   });
 
   final List<TextEditingController> weightControllers;
@@ -17,6 +18,7 @@ class TierSplitControls extends StatelessWidget {
   final ValueChanged<bool> onBalanceCountChanged;
   final VoidCallback onResetWeights;
   final VoidCallback onSplit;
+  final VoidCallback? onWeightChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +37,7 @@ class TierSplitControls extends StatelessWidget {
                   controller: weightControllers[index],
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(labelText: '${index + 1}'),
+                  onChanged: (_) => onWeightChanged?.call(),
                 ),
               ),
           ],
@@ -48,6 +51,7 @@ class TierSplitControls extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         TextField(
+          key: const ValueKey('tier_mode_team_count'),
           controller: teamCountController,
           keyboardType: TextInputType.number,
           decoration: const InputDecoration(
