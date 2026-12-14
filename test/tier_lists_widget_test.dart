@@ -264,7 +264,7 @@ void main() {
     await tester.tap(find.byTooltip('Отменить'));
     await tester.pumpAndSettle();
     expect(find.text('Расставлено 1 из 1'), findsOneWidget);
-    await tester.tap(find.byTooltip('Повторить'));
+    await tester.tap(find.byTooltip('Повторить действие'));
     await tester.pumpAndSettle();
     expect(find.text('Расставлено 0 из 1'), findsOneWidget);
     expect(tester.takeException(), isNull);

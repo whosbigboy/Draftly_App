@@ -4,6 +4,7 @@ import '../l10n/app_localizations.dart';
 import '../models/match.dart';
 import '../models/team.dart';
 import '../models/team_color.dart';
+import 'team_color_fill.dart';
 
 class GoalEditorResult {
   const GoalEditorResult.updated(this.goal) : delete = false;
@@ -61,17 +62,8 @@ class _GoalEditorSheetState extends State<GoalEditorSheet> {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: teamColor.isMulticolor ? null : Color(teamColor.argb),
-                  gradient: teamColor.isMulticolor
-                      ? const LinearGradient(
-                          colors: [
-                            Colors.red,
-                            Colors.orange,
-                            Colors.green,
-                            Colors.blue,
-                          ],
-                        )
-                      : null,
+                  color: teamColorFill(teamColor),
+                  gradient: teamColorGradient(teamColor),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: teamColor.isDark ? Colors.white70 : Colors.black54,
@@ -244,12 +236,8 @@ class _TeamColorDot extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: color.isMulticolor ? null : Color(color.argb),
-        gradient: color.isMulticolor
-            ? const LinearGradient(
-                colors: [Colors.red, Colors.orange, Colors.green, Colors.blue],
-              )
-            : null,
+        color: teamColorFill(color),
+        gradient: teamColorGradient(color),
         border: Border.all(
           color: color.isDark ? Colors.white70 : Colors.black54,
         ),

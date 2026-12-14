@@ -16,29 +16,11 @@
   "teamsFromTierList": "Teams from tier list",
   "teamsFromTierListDescription": "Split players using a saved or imported tier list.",
   "loadTierListFile": "Load from file (.tiers)",
-  "tierListPickerEmpty": "No tier lists. Create one in “Tier list” or load a file.",
-  "openTierListConstructor": "Open tier-list constructor",
-  "splitSettingsTitle": "Split settings",
-  "participatesInSplit": "Participates in split",
-  "notParticipating": "Not participating",
-  "flipStrength": "Flip strength",
-  "unrankedParticipation": "Unranked players participate",
-  "tierWeight": "Weight",
   "teamCountLabel": "Number of teams",
-  "invalidTeamCount": "Enter a team count of at least 2.",
   "balancePlayerCountLabel": "Balance player count",
   "splitByStrength": "Split by strength",
-  "noActivePlayers": "Add present players to participating tiers.",
-  "notEnoughPlayersForTeams": "{players} participating players are required for {teams} teams.",
-  "@notEnoughPlayersForTeams": {
-    "placeholders": {
-      "teams": { "type": "int" },
-      "players": { "type": "int" }
-    }
-  },
-  "invalidTierWeight": "Each participating tier must have a non-negative numeric weight.",
-  "tierSettingsLoadError": "Could not load saved tier weights.",
-  "tierSettingsSaveError": "Could not save split settings.",
+  "noActivePlayers": "Add present players to at least one tier.",
+  "invalidTierWeight": "Each tier must have a non-negative numeric weight.",
   "saveToMyTierLists": "Save to my tier lists",
   "anotherTiersFile": "Choose another tier list",
   "replaceTierSessionMessage": "Current changes will be lost. Load another file?",
@@ -65,12 +47,6 @@
   },
   "swapColors": "Swap",
   "tierListSaved": "Tier list saved",
-  "defaultImportedTierListTitle": "Tier list {date}",
-  "@defaultImportedTierListTitle": {
-    "placeholders": {
-      "date": { "type": "String" }
-    }
-  },
   "tierListLibraryTitle": "Tier lists",
   "tierListLibraryEmptyTitle": "No tier lists yet",
   "tierListLibraryEmptyHint": "Create a tier list or import a .tiers file.",
@@ -91,11 +67,9 @@
       }
     }
   },
-  "tierListCreated": "Tier list created",
   "tierListSaveError": "Could not save tier list",
   "tierListImportError": "Could not read this .tiers file",
   "tierListLimitReached": "You can save up to 30 tier lists. Delete one to add another.",
-  "tierListImportedItemsSkipped": "Some non-text entries were skipped during import.",
   "openTierList": "Open",
   "duplicateTierList": "Duplicate",
   "exportTierList": "Export",
@@ -104,7 +78,6 @@
   "confirmDeleteTierListTitle": "Delete tier list?",
   "confirmDeleteTierListMessage": "This action cannot be undone.",
   "tierListDeleted": "Tier list deleted",
-  "tierListDeleteUndone": "Tier list restored",
   "tierListTitle": "Tier-list title",
   "addTier": "Add tier",
   "tierName": "Tier name",
@@ -139,7 +112,6 @@
     }
   },
   "gridColumns": "Grid columns",
-  "exportOptions": "Export tier list",
   "shareFile": "Share…",
   "saveFile": "Save to file…",
   "savedIndicator": "Saved",
@@ -147,7 +119,6 @@
   "tierLimitReached": "A tier list can contain up to 12 tiers.",
   "itemLimitReached": "A tier list can contain up to 200 players.",
   "invalidTierData": "Check the tier name, text, or color value.",
-  "tierListRenamed": "Tier list renamed",
   "addPlayersToTiers": "Add players to the appropriate tiers.",
   "presentPlayers": "Present: {present} of {total}",
   "@presentPlayers": {
@@ -478,5 +449,58 @@
         "type": "String"
       }
     }
-  }
+  },
+  "teamWeightsTitle": "Tier weights",
+  "resetWeights": "Reset weights",
+  "finishEditingTier": "Finish editing",
+  "removePlayerFromTier": "Remove player from tier",
+  "newPlayerNameHint": "New player name",
+  "addPlayer": "Add player",
+  "teamCountRangeError": "Team count must be from 2 to {max}.",
+  "@teamCountRangeError": {
+    "placeholders": {
+      "max": { "type": "int" }
+    }
+  },
+  "duplicatePlayerNamesError": "Player names must be unique.",
+  "tierModeNoList": "Choose a tier list or load a .tiers file.",
+  "renameTeamTitle": "Rename team",
+  "reset": "Reset",
+  "teamNameEmpty": "Team name cannot be empty",
+  "teamNameTooLong": "Use {max} characters or fewer",
+  "@teamNameTooLong": {
+    "placeholders": {
+      "max": { "type": "int" }
+    }
+  },
+  "teamNameDuplicate": "This name is already in use",
+  "teamNameInvalidChar": "Unsupported character",
+  "playersTitle": "Players",
+  "playersListLabel": "Player list",
+  "playersListHint": "One player per line\nCommas and semicolons are also allowed",
+  "loadFromFile": "Load from file",
+  "loading": "Loading...",
+  "split": "Split",
+  "fileReadError": "The file could not be read.",
+  "textFileLoadError": "The file could not be loaded. Choose a UTF-8 text file.",
+  "noPlayersError": "Add at least one player.",
+  "duplicatePlayersError": "Duplicate names: {names}",
+  "@duplicatePlayersError": {
+    "placeholders": {
+      "names": { "type": "String" }
+    }
+  },
+  "resultTitle": "Result",
+  "resultCopied": "Result copied",
+  "nameTeamsByColor": "Name teams by color",
+  "reshuffleTeams": "Shuffle again",
+  "createSchedule": "Create schedule",
+  "copyError": "Could not copy",
+  "shareError": "Could not share",
+  "rename": "Rename",
+  "chooseTeamColor": "Choose team color",
+  "redoAction": "Redo",
+  "tierListCopied": "Tier list copied",
+  "leaveWithoutSaving": "Close without saving",
+  "leaveWithoutSavingMessage": "The changes were not saved. Close the editor anyway?"
 }

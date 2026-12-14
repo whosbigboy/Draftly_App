@@ -9,7 +9,7 @@ class PlayerNameValidation {
   final bool hasDuplicate;
   final String? error;
 
-  bool get isValid => error == null;
+  bool get isValid => error == null && !hasDuplicate;
 }
 
 class PlayerNameValidator {

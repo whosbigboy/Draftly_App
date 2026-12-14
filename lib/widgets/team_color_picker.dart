@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../models/team.dart';
 import '../models/team_color.dart';
+import 'team_color_fill.dart';
 
 class TeamColorPicker extends StatelessWidget {
   const TeamColorPicker({
@@ -28,7 +29,7 @@ class TeamColorPicker extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                locale == 'ru' ? 'Выбрать цвет команды' : 'Choose team color',
+                AppLocalizations.of(context).chooseTeamColor,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 12),
@@ -110,20 +111,8 @@ class TeamColorPicker extends StatelessWidget {
                             height: 48,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              gradient: color.isMulticolor
-                                  ? const LinearGradient(
-                                      colors: [
-                                        Colors.red,
-                                        Colors.yellow,
-                                        Colors.green,
-                                        Colors.blue,
-                                        Colors.purple,
-                                      ],
-                                    )
-                                  : null,
-                              color: color.isMulticolor
-                                  ? null
-                                  : Color(color.argb),
+                              gradient: teamColorGradient(color),
+                              color: teamColorFill(color),
                               border: Border.all(
                                 color: Theme.of(context).colorScheme.outline,
                               ),

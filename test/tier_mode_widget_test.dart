@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import 'package:draftly_app/l10n/app_localizations.dart';
+import 'package:draftly_app/models/tier_list_document.dart';
 import 'package:draftly_app/screens/tier_mode_screen.dart';
+import 'package:draftly_app/services/tiers_file_parser.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,10 +12,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets('attendance count updates when checking players', (tester) async {
-    SharedPreferences.setMockInitialValues({
-      'last_tiers_file_path': _sampleTiersPath,
-    });
-    await tester.runAsync(() => tester.pumpWidget(_app()));
+    SharedPreferences.setMockInitialValues({});
+    await tester.runAsync(() => tester.pumpWidget(_app(_sampleDocument())));
     await _pumpFrames(tester);
 
     expect(find.byType(CircularProgressIndicator), findsNothing);
@@ -27,18 +27,16 @@ void main() {
   testWidgets('player rename keeps attendance and can be undone', (
     tester,
   ) async {
-    SharedPreferences.setMockInitialValues({
-      'last_tiers_file_path': _sampleTiersPath,
-    });
-    await tester.runAsync(() => tester.pumpWidget(_app()));
+    SharedPreferences.setMockInitialValues({});
+    await tester.runAsync(() => tester.pumpWidget(_app(_sampleDocument())));
     await _pumpFrames(tester);
 
     final initialCount = find.text('Присутствуют: 25 из 25');
     expect(initialCount, findsOneWidget);
-    await tester.tap(find.byTooltip('Редактировать тир').first);
+    await tester.tap(find.byTooltip('Изменить тир').first);
     await _pumpFrames(tester);
     await tester.tap(
-      find.byKey(const ValueKey('rename_tier_player_tier-player-0')),
+      find.byKey(const ValueKey('rename_tier_player_i0')),
     );
     await _pumpFrames(tester);
 
@@ -60,11 +58,19 @@ void main() {
     expect(find.text(oldName), findsOneWidget);
   });
 
-  testWidgets('attendance count is zero for an empty manual list', (
+  testWidgets('attendance count is zero for an empty tier list', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(_app());
+    final document = TierListDocument(
+      id: 'empty-list',
+      title: 'Empty list',
+      createdAt: DateTime.utc(2026, 12, 10),
+      updatedAt: DateTime.utc(2026, 12, 10),
+      tiers: const [],
+      items: const {},
+    );
+    await tester.pumpWidget(_app(document));
     await _pumpFrames(tester);
     expect(find.text('Присутствуют: 0 из 0'), findsOneWidget);
   });
@@ -79,22 +85,22 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(
-      const MediaQuery(
-        data: MediaQueryData(
+      MediaQuery(
+        data: const MediaQueryData(
           size: Size(320, 800),
           textScaler: TextScaler.linear(2),
         ),
         child: ProviderScope(
           child: MaterialApp(
-            locale: Locale('ru'),
-            localizationsDelegates: [
+            locale: const Locale('ru'),
+            localizationsDelegates: const [
               AppLocalizations.delegate,
               GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
-            home: TierModeScreen(),
+            home: TierModeScreen(initialDocument: _sampleDocument()),
           ),
         ),
       ),
@@ -105,23 +111,26 @@ void main() {
   });
 }
 
-Widget _app() {
-  return const ProviderScope(
+Widget _app(TierListDocument document) {
+  return ProviderScope(
     child: MaterialApp(
-      locale: Locale('ru'),
-      localizationsDelegates: [
+      locale: const Locale('ru'),
+      localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: TierModeScreen(),
+      home: TierModeScreen(initialDocument: document),
     ),
   );
 }
 
-final _sampleTiersPath = File('test/fixtures/sample.tiers').absolute.path;
+TierListDocument _sampleDocument() {
+  final bytes = File('test/fixtures/sample.tiers').readAsBytesSync();
+  return const TiersFileParser().parse(bytes);
+}
 
 Future<void> _pumpFrames(WidgetTester tester) async {
   await tester.runAsync(

@@ -29,17 +29,24 @@ class TierSplitter {
     final sums = List.filled(teamCount, 0);
 
     for (final player in shuffled) {
-      final candidates = [
-        for (var i = 0; i < teamCount; i++)
-          if (!balancePlayerCount ||
-              buckets[i].length ==
-                  buckets.map((bucket) => bucket.length).reduce(min))
-            i,
+      var minLength = 0;
+      if (balancePlayerCount) {
+        minLength = buckets[0].length;
+        for (var i = 1; i < teamCount; i++) {
+          if (buckets[i].length < minLength) minLength = buckets[i].length;
+        }
+      }
+      final candidates = <int>[];
+      var minimum = 0;
+      for (var i = 0; i < teamCount; i++) {
+        if (balancePlayerCount && buckets[i].length != minLength) continue;
+        if (candidates.isEmpty || sums[i] < minimum) minimum = sums[i];
+        candidates.add(i);
+      }
+      final tied = [
+        for (final i in candidates)
+          if (sums[i] == minimum) i,
       ];
-      final minimum = candidates
-          .map((index) => sums[index])
-          .reduce((a, b) => min(a, b));
-      final tied = candidates.where((index) => sums[index] == minimum).toList();
       final index = tied[_random.nextInt(tied.length)];
       buckets[index].add(player);
       sums[index] += weights[player.tier] ?? 0;

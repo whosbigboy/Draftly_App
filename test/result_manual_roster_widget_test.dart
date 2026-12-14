@@ -114,7 +114,7 @@ void main() {
     );
     await tester.pump();
 
-    final shuffleButton = find.text('Перемешать заново');
+    final shuffleButton = find.text('Shuffle again');
     await tester.scrollUntilVisible(
       shuffleButton,
       240,

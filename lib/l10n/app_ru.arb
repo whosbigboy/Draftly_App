@@ -16,29 +16,11 @@
   "teamsFromTierList": "Команды по тир-листу",
   "teamsFromTierListDescription": "Разделите игроков на команды по сохранённому или загруженному тир-листу.",
   "loadTierListFile": "Загрузить из файла (.tiers)",
-  "tierListPickerEmpty": "Нет тир-листов. Создайте список в разделе «Тир-лист» или загрузите файл.",
-  "openTierListConstructor": "Открыть конструктор тир-листов",
-  "splitSettingsTitle": "Настройки деления",
-  "participatesInSplit": "Участвует в делении",
-  "notParticipating": "Не участвует",
-  "flipStrength": "Перевернуть силу",
-  "unrankedParticipation": "Без тира участвует",
-  "tierWeight": "Вес",
   "teamCountLabel": "Количество команд",
-  "invalidTeamCount": "Введите число команд не менее 2.",
   "balancePlayerCountLabel": "Выровнять количество игроков",
   "splitByStrength": "Разделить по силе",
-  "noActivePlayers": "Добавьте присутствующих игроков в участвующие тиры.",
-  "notEnoughPlayersForTeams": "Для {teams} команд нужно не менее {players} участвующих игроков.",
-  "@notEnoughPlayersForTeams": {
-    "placeholders": {
-      "teams": { "type": "int" },
-      "players": { "type": "int" }
-    }
-  },
-  "invalidTierWeight": "Вес каждого участвующего тира должен быть неотрицательным числом.",
-  "tierSettingsLoadError": "Не удалось загрузить сохранённые настройки весов.",
-  "tierSettingsSaveError": "Не удалось сохранить настройки деления.",
+  "noActivePlayers": "Добавьте присутствующих игроков хотя бы в один тир.",
+  "invalidTierWeight": "Вес каждого тира должен быть неотрицательным числом.",
   "saveToMyTierLists": "Сохранить в мои тир-листы",
   "anotherTiersFile": "Другой тир-лист",
   "replaceTierSessionMessage": "Текущие изменения будут потеряны. Загрузить другой файл?",
@@ -65,12 +47,6 @@
   },
   "swapColors": "Поменять",
   "tierListSaved": "Тир-лист сохранён",
-  "defaultImportedTierListTitle": "Тир-лист {date}",
-  "@defaultImportedTierListTitle": {
-    "placeholders": {
-      "date": { "type": "String" }
-    }
-  },
   "tierListLibraryTitle": "Тир-листы",
   "tierListLibraryEmptyTitle": "Пока нет тир-листов",
   "tierListLibraryEmptyHint": "Создайте тир-лист или загрузите файл .tiers.",
@@ -91,11 +67,9 @@
       }
     }
   },
-  "tierListCreated": "Тир-лист создан",
   "tierListSaveError": "Не удалось сохранить тир-лист",
   "tierListImportError": "Не удалось прочитать файл .tiers",
   "tierListLimitReached": "Можно сохранить не более 30 тир-листов. Удалите один, чтобы добавить новый.",
-  "tierListImportedItemsSkipped": "Некоторые элементы не в текстовом формате пропущены при импорте.",
   "openTierList": "Открыть",
   "duplicateTierList": "Дублировать",
   "exportTierList": "Экспортировать",
@@ -104,7 +78,6 @@
   "confirmDeleteTierListTitle": "Удалить тир-лист?",
   "confirmDeleteTierListMessage": "Это действие нельзя отменить.",
   "tierListDeleted": "Тир-лист удалён",
-  "tierListDeleteUndone": "Тир-лист восстановлен",
   "tierListTitle": "Название тир-листа",
   "addTier": "Добавить тир",
   "tierName": "Название тира",
@@ -139,7 +112,6 @@
     }
   },
   "gridColumns": "Колонки в сетке",
-  "exportOptions": "Экспорт тир-листа",
   "shareFile": "Поделиться…",
   "saveFile": "Сохранить в файл…",
   "savedIndicator": "Сохранено",
@@ -147,7 +119,6 @@
   "tierLimitReached": "В одном тир-листе может быть не более 12 тиров.",
   "itemLimitReached": "В одном тир-листе может быть не более 200 игроков.",
   "invalidTierData": "Проверьте название тира, текст или цвет.",
-  "tierListRenamed": "Название тир-листа изменено",
   "addPlayersToTiers": "Добавьте игроков в соответствующие тиры.",
   "presentPlayers": "Присутствуют: {present} из {total}",
   "@presentPlayers": {
@@ -478,5 +449,58 @@
         "type": "String"
       }
     }
-  }
+  },
+  "teamWeightsTitle": "Вес тиров",
+  "resetWeights": "Сбросить веса",
+  "finishEditingTier": "Завершить редактирование",
+  "removePlayerFromTier": "Удалить игрока из тира",
+  "newPlayerNameHint": "Имя нового игрока",
+  "addPlayer": "Добавить игрока",
+  "teamCountRangeError": "Число команд должно быть от 2 до {max}.",
+  "@teamCountRangeError": {
+    "placeholders": {
+      "max": { "type": "int" }
+    }
+  },
+  "duplicatePlayerNamesError": "Имена игроков должны быть уникальными.",
+  "tierModeNoList": "Выберите тир-лист или загрузите файл .tiers.",
+  "renameTeamTitle": "Переименовать команду",
+  "reset": "Сбросить",
+  "teamNameEmpty": "Название не может быть пустым",
+  "teamNameTooLong": "Не более {max} символов",
+  "@teamNameTooLong": {
+    "placeholders": {
+      "max": { "type": "int" }
+    }
+  },
+  "teamNameDuplicate": "Название уже используется",
+  "teamNameInvalidChar": "Недопустимый символ",
+  "playersTitle": "Игроки",
+  "playersListLabel": "Список игроков",
+  "playersListHint": "Один игрок на строку\nМожно использовать запятые и точку с запятой",
+  "loadFromFile": "Загрузить из файла",
+  "loading": "Загрузка...",
+  "split": "Разделить",
+  "fileReadError": "Не удалось прочитать файл.",
+  "textFileLoadError": "Не удалось загрузить файл. Выберите текстовый файл UTF-8.",
+  "noPlayersError": "Добавьте хотя бы одного игрока.",
+  "duplicatePlayersError": "Повторяются имена: {names}",
+  "@duplicatePlayersError": {
+    "placeholders": {
+      "names": { "type": "String" }
+    }
+  },
+  "resultTitle": "Результат",
+  "resultCopied": "Результат скопирован",
+  "nameTeamsByColor": "Называть команды по цвету",
+  "reshuffleTeams": "Перемешать заново",
+  "createSchedule": "Составить расписание",
+  "copyError": "Не удалось скопировать",
+  "shareError": "Не удалось поделиться",
+  "rename": "Переименовать",
+  "chooseTeamColor": "Выбрать цвет команды",
+  "redoAction": "Повторить действие",
+  "tierListCopied": "Тир-лист скопирован",
+  "leaveWithoutSaving": "Закрыть без сохранения",
+  "leaveWithoutSavingMessage": "Изменения не сохранены. Закрыть редактор всё равно?"
 }

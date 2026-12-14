@@ -9,7 +9,19 @@ import '../models/tier_list_document.dart';
 class TiersFileParser {
   const TiersFileParser();
 
+  /// Верхняя граница размера файла и распакованного manifest.json: защищает
+  /// от zip-бомб и случайного выбора огромного файла.
+  static const maxArchiveBytes = 2 * 1024 * 1024;
+  static const maxManifestBytes = 1024 * 1024;
+  static const maxTierLabelRunes = 24;
+  static const maxItemTextRunes = 30;
+  static const minTierHeight = 48;
+  static const maxTierHeight = 160;
+
   TierListDocument parse(List<int> bytes, {String? documentId, DateTime? now}) {
+    if (bytes.length > maxArchiveBytes) {
+      throw const FormatException('The .tiers file is too large.');
+    }
     late final Archive archive;
     try {
       archive = ZipDecoder().decodeBytes(bytes);
@@ -23,9 +35,18 @@ class TiersFileParser {
       );
     }
 
+    final List<int> manifestBytes;
+    try {
+      manifestBytes = manifestFile.content as List<int>;
+    } on Object {
+      throw const FormatException('manifest.json could not be read.');
+    }
+    if (manifestBytes.length > maxManifestBytes) {
+      throw const FormatException('manifest.json is too large.');
+    }
     final dynamic decoded;
     try {
-      decoded = jsonDecode(utf8.decode(manifestFile.content as List<int>));
+      decoded = jsonDecode(utf8.decode(manifestBytes));
     } on FormatException {
       throw const FormatException('manifest.json contains invalid JSON.');
     }
@@ -48,7 +69,7 @@ class TiersFileParser {
       if (name is! String || name.trim().isEmpty) continue;
       items[entry.key as String] = TierItem(
         id: entry.key as String,
-        text: name.trim(),
+        text: _truncate(name.trim(), maxItemTextRunes),
         source: 'text',
         extra: Map.unmodifiable({
           for (final field in item.entries)
@@ -75,12 +96,14 @@ class TiersFileParser {
       if (label == null || rawTierItems is! List) {
         continue;
       }
-      final labelText = '$label';
+      final labelText = _truncate('$label', maxTierLabelRunes);
       final colorHex = color is String
           ? _normalizeColor(color)
           : TiersFileParser.defaultTierColors[index %
                 TiersFileParser.defaultTierColors.length];
-      final tierHeight = height is int ? height : 64;
+      final tierHeight = height is int
+          ? height.clamp(minTierHeight, maxTierHeight)
+          : 64;
       final tierId = tierData['id'] is String
           ? tierData['id'] as String
           : 'tier-${index + 1}';
@@ -202,6 +225,12 @@ class TiersFileParser {
     '#86C56B',
     '#4FA8C7',
   ];
+
+  static String _truncate(String value, int maxRunes) {
+    final runes = value.runes;
+    if (runes.length <= maxRunes) return value;
+    return String.fromCharCodes(runes.take(maxRunes));
+  }
 
   static String _normalizeColor(String value) {
     final normalized = value.trim().toUpperCase();

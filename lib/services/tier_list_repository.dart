@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as developer;
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/constants/settings_keys.dart';
 import '../models/tier_list_document.dart';
 
 abstract interface class TierListRepository {
@@ -38,7 +40,7 @@ class SharedPreferencesTierListRepository implements TierListRepository {
   }) : _preferencesLoader = preferencesLoader ?? SharedPreferences.getInstance,
        _clock = clock ?? DateTime.now;
 
-  static const storageKey = 'draftly_tier_lists';
+  static const storageKey = tierListsKey;
   static const currentSchemaVersion = 1;
   static const maxTierLists = 30;
 
@@ -48,6 +50,21 @@ class SharedPreferencesTierListRepository implements TierListRepository {
   bool _hasNewerSchema = false;
   bool _newerRootSchema = false;
   bool _documentUnreadable = false;
+  Future<void> _queue = Future<void>.value();
+  String? _cachedRaw;
+  _TierListsDocument? _cachedDocument;
+
+  Future<T> _enqueue<T>(Future<T> Function() action) {
+    final completer = Completer<T>();
+    _queue = _queue.then((_) async {
+      try {
+        completer.complete(await action());
+      } catch (error, stackTrace) {
+        completer.completeError(error, stackTrace);
+      }
+    });
+    return completer.future;
+  }
 
   @override
   bool get hasCorruptRecords => _hasCorruptRecords;
@@ -71,7 +88,10 @@ class SharedPreferencesTierListRepository implements TierListRepository {
   }
 
   @override
-  Future<TierListDocument> save(TierListDocument document) async {
+  Future<TierListDocument> save(TierListDocument document) =>
+      _enqueue(() => _save(document));
+
+  Future<TierListDocument> _save(TierListDocument document) async {
     final stored = await _readDocument();
     _ensureWritable();
     final rawIndex = stored.rawEntries.indexWhere(
@@ -98,12 +118,19 @@ class SharedPreferencesTierListRepository implements TierListRepository {
     } else {
       stored.rawEntries[rawIndex] = saved.toJson();
     }
-    await _writeDocument(stored.rawEntries);
+    final lists = [
+      for (final entry in stored.lists)
+        if (entry.id != saved.id) entry,
+      saved,
+    ];
+    await _writeDocument(stored.rawEntries, lists);
     return saved;
   }
 
   @override
-  Future<void> delete(String id) async {
+  Future<void> delete(String id) => _enqueue(() => _delete(id));
+
+  Future<void> _delete(String id) async {
     final stored = await _readDocument();
     _ensureWritable();
     final rawIndex = stored.rawEntries.indexWhere(
@@ -113,11 +140,18 @@ class SharedPreferencesTierListRepository implements TierListRepository {
       throw const TierListStorageException('Tier list not found.');
     }
     stored.rawEntries.removeAt(rawIndex);
-    await _writeDocument(stored.rawEntries);
+    final lists = [
+      for (final document in stored.lists)
+        if (document.id != id) document,
+    ];
+    await _writeDocument(stored.rawEntries, lists);
   }
 
   @override
-  Future<TierListDocument> duplicate(String id, {String? title}) async {
+  Future<TierListDocument> duplicate(String id, {String? title}) =>
+      _enqueue(() => _duplicate(id, title: title));
+
+  Future<TierListDocument> _duplicate(String id, {String? title}) async {
     final original = await get(id);
     if (original == null) {
       throw const TierListStorageException('Tier list not found.');
@@ -152,17 +186,18 @@ class SharedPreferencesTierListRepository implements TierListRepository {
           if (itemIds.containsKey(itemId)) itemIds[itemId]!,
       ],
     );
-    return save(duplicate);
+    return _save(duplicate);
   }
 
   @override
-  Future<TierListDocument> rename(String id, String title) async {
-    final current = await get(id);
-    if (current == null) {
-      throw const TierListStorageException('Tier list not found.');
-    }
-    return save(current.copyWith(title: title));
-  }
+  Future<TierListDocument> rename(String id, String title) =>
+      _enqueue(() async {
+        final current = await get(id);
+        if (current == null) {
+          throw const TierListStorageException('Tier list not found.');
+        }
+        return _save(current.copyWith(title: title));
+      });
 
   Future<_TierListsDocument> _readDocument() async {
     _hasCorruptRecords = false;
@@ -179,7 +214,22 @@ class SharedPreferencesTierListRepository implements TierListRepository {
       _documentUnreadable = true;
       return _TierListsDocument.empty();
     }
-    if (raw == null) return _TierListsDocument.empty();
+    if (raw == null) {
+      _cachedRaw = null;
+      _cachedDocument = null;
+      return _TierListsDocument.empty();
+    }
+    final cached = _cachedDocument;
+    if (cached != null && _cachedRaw == raw) {
+      _hasCorruptRecords = cached.hasCorruptRecords;
+      _hasNewerSchema = cached.hasNewerSchema;
+      _newerRootSchema = cached.newerRootSchema;
+      _documentUnreadable = cached.documentUnreadable;
+      return _TierListsDocument(
+        rawEntries: List<dynamic>.of(cached.rawEntries),
+        lists: List<TierListDocument>.of(cached.lists),
+      );
+    }
 
     dynamic decoded;
     try {
@@ -232,7 +282,20 @@ class SharedPreferencesTierListRepository implements TierListRepository {
         _hasCorruptRecords = true;
       }
     }
-    return _TierListsDocument(rawEntries: rawEntries, lists: lists);
+    final document = _TierListsDocument(
+      rawEntries: rawEntries,
+      lists: lists,
+      hasCorruptRecords: _hasCorruptRecords,
+      hasNewerSchema: _hasNewerSchema,
+      newerRootSchema: _newerRootSchema,
+      documentUnreadable: _documentUnreadable,
+    );
+    _cachedRaw = raw;
+    _cachedDocument = document;
+    return _TierListsDocument(
+      rawEntries: List<dynamic>.of(rawEntries),
+      lists: List<TierListDocument>.of(lists),
+    );
   }
 
   void _ensureWritable() {
@@ -248,7 +311,10 @@ class SharedPreferencesTierListRepository implements TierListRepository {
     }
   }
 
-  Future<void> _writeDocument(List<dynamic> entries) async {
+  Future<void> _writeDocument(
+    List<dynamic> entries,
+    List<TierListDocument> lists,
+  ) async {
     final preferences = await _preferencesLoader();
     final result = await preferences.setString(
       storageKey,
@@ -257,6 +323,14 @@ class SharedPreferencesTierListRepository implements TierListRepository {
     if (!result) {
       throw const TierListStorageException('Unable to write tier lists.');
     }
+    _cachedRaw = jsonEncode({
+      'schemaVersion': currentSchemaVersion,
+      'tierLists': entries,
+    });
+    _cachedDocument = _TierListsDocument(
+      rawEntries: List<dynamic>.of(entries),
+      lists: List<TierListDocument>.of(lists),
+    );
   }
 
   static String _newId(DateTime date) =>
@@ -264,13 +338,24 @@ class SharedPreferencesTierListRepository implements TierListRepository {
 }
 
 class _TierListsDocument {
-  _TierListsDocument({required this.rawEntries, required this.lists});
+  _TierListsDocument({
+    required this.rawEntries,
+    required this.lists,
+    this.hasCorruptRecords = false,
+    this.hasNewerSchema = false,
+    this.newerRootSchema = false,
+    this.documentUnreadable = false,
+  });
 
   factory _TierListsDocument.empty() =>
       _TierListsDocument(rawEntries: [], lists: []);
 
   final List<dynamic> rawEntries;
   final List<TierListDocument> lists;
+  final bool hasCorruptRecords;
+  final bool hasNewerSchema;
+  final bool newerRootSchema;
+  final bool documentUnreadable;
 }
 
 extension<T> on Iterable<T> {

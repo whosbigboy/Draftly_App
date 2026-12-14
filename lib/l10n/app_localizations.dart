@@ -194,65 +194,11 @@ abstract class AppLocalizations {
   /// **'Load from file (.tiers)'**
   String get loadTierListFile;
 
-  /// No description provided for @tierListPickerEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No tier lists. Create one in “Tier list” or load a file.'**
-  String get tierListPickerEmpty;
-
-  /// No description provided for @openTierListConstructor.
-  ///
-  /// In en, this message translates to:
-  /// **'Open tier-list constructor'**
-  String get openTierListConstructor;
-
-  /// No description provided for @splitSettingsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Split settings'**
-  String get splitSettingsTitle;
-
-  /// No description provided for @participatesInSplit.
-  ///
-  /// In en, this message translates to:
-  /// **'Participates in split'**
-  String get participatesInSplit;
-
-  /// No description provided for @notParticipating.
-  ///
-  /// In en, this message translates to:
-  /// **'Not participating'**
-  String get notParticipating;
-
-  /// No description provided for @flipStrength.
-  ///
-  /// In en, this message translates to:
-  /// **'Flip strength'**
-  String get flipStrength;
-
-  /// No description provided for @unrankedParticipation.
-  ///
-  /// In en, this message translates to:
-  /// **'Unranked players participate'**
-  String get unrankedParticipation;
-
-  /// No description provided for @tierWeight.
-  ///
-  /// In en, this message translates to:
-  /// **'Weight'**
-  String get tierWeight;
-
   /// No description provided for @teamCountLabel.
   ///
   /// In en, this message translates to:
   /// **'Number of teams'**
   String get teamCountLabel;
-
-  /// No description provided for @invalidTeamCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a team count of at least 2.'**
-  String get invalidTeamCount;
 
   /// No description provided for @balancePlayerCountLabel.
   ///
@@ -269,32 +215,14 @@ abstract class AppLocalizations {
   /// No description provided for @noActivePlayers.
   ///
   /// In en, this message translates to:
-  /// **'Add present players to participating tiers.'**
+  /// **'Add present players to at least one tier.'**
   String get noActivePlayers;
-
-  /// No description provided for @notEnoughPlayersForTeams.
-  ///
-  /// In en, this message translates to:
-  /// **'{players} participating players are required for {teams} teams.'**
-  String notEnoughPlayersForTeams(int teams, int players);
 
   /// No description provided for @invalidTierWeight.
   ///
   /// In en, this message translates to:
-  /// **'Each participating tier must have a non-negative numeric weight.'**
+  /// **'Each tier must have a non-negative numeric weight.'**
   String get invalidTierWeight;
-
-  /// No description provided for @tierSettingsLoadError.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load saved tier weights.'**
-  String get tierSettingsLoadError;
-
-  /// No description provided for @tierSettingsSaveError.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not save split settings.'**
-  String get tierSettingsSaveError;
 
   /// No description provided for @saveToMyTierLists.
   ///
@@ -349,12 +277,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tier list saved'**
   String get tierListSaved;
-
-  /// No description provided for @defaultImportedTierListTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Tier list {date}'**
-  String defaultImportedTierListTitle(String date);
 
   /// No description provided for @tierListLibraryTitle.
   ///
@@ -416,12 +338,6 @@ abstract class AppLocalizations {
   /// **'{items} players · {tiers} tiers'**
   String tierListStats(int items, int tiers);
 
-  /// No description provided for @tierListCreated.
-  ///
-  /// In en, this message translates to:
-  /// **'Tier list created'**
-  String get tierListCreated;
-
   /// No description provided for @tierListSaveError.
   ///
   /// In en, this message translates to:
@@ -439,12 +355,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can save up to 30 tier lists. Delete one to add another.'**
   String get tierListLimitReached;
-
-  /// No description provided for @tierListImportedItemsSkipped.
-  ///
-  /// In en, this message translates to:
-  /// **'Some non-text entries were skipped during import.'**
-  String get tierListImportedItemsSkipped;
 
   /// No description provided for @openTierList.
   ///
@@ -493,12 +403,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tier list deleted'**
   String get tierListDeleted;
-
-  /// No description provided for @tierListDeleteUndone.
-  ///
-  /// In en, this message translates to:
-  /// **'Tier list restored'**
-  String get tierListDeleteUndone;
 
   /// No description provided for @tierListTitle.
   ///
@@ -644,12 +548,6 @@ abstract class AppLocalizations {
   /// **'Grid columns'**
   String get gridColumns;
 
-  /// No description provided for @exportOptions.
-  ///
-  /// In en, this message translates to:
-  /// **'Export tier list'**
-  String get exportOptions;
-
   /// No description provided for @shareFile.
   ///
   /// In en, this message translates to:
@@ -691,12 +589,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check the tier name, text, or color value.'**
   String get invalidTierData;
-
-  /// No description provided for @tierListRenamed.
-  ///
-  /// In en, this message translates to:
-  /// **'Tier list renamed'**
-  String get tierListRenamed;
 
   /// No description provided for @addPlayersToTiers.
   ///
@@ -1391,6 +1283,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Winner: {team}'**
   String winner(String team);
+
+  /// No description provided for @teamWeightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tier weights'**
+  String get teamWeightsTitle;
+
+  /// No description provided for @resetWeights.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset weights'**
+  String get resetWeights;
+
+  /// No description provided for @finishEditingTier.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish editing'**
+  String get finishEditingTier;
+
+  /// No description provided for @removePlayerFromTier.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove player from tier'**
+  String get removePlayerFromTier;
+
+  /// No description provided for @newPlayerNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New player name'**
+  String get newPlayerNameHint;
+
+  /// No description provided for @addPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add player'**
+  String get addPlayer;
+
+  /// No description provided for @teamCountRangeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Team count must be from 2 to {max}.'**
+  String teamCountRangeError(int max);
+
+  /// No description provided for @duplicatePlayerNamesError.
+  ///
+  /// In en, this message translates to:
+  /// **'Player names must be unique.'**
+  String get duplicatePlayerNamesError;
+
+  /// No description provided for @tierModeNoList.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a tier list or load a .tiers file.'**
+  String get tierModeNoList;
+
+  /// No description provided for @renameTeamTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename team'**
+  String get renameTeamTitle;
+
+  /// No description provided for @reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get reset;
+
+  /// No description provided for @teamNameEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Team name cannot be empty'**
+  String get teamNameEmpty;
+
+  /// No description provided for @teamNameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {max} characters or fewer'**
+  String teamNameTooLong(int max);
+
+  /// No description provided for @teamNameDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This name is already in use'**
+  String get teamNameDuplicate;
+
+  /// No description provided for @teamNameInvalidChar.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported character'**
+  String get teamNameInvalidChar;
+
+  /// No description provided for @playersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Players'**
+  String get playersTitle;
+
+  /// No description provided for @playersListLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Player list'**
+  String get playersListLabel;
+
+  /// No description provided for @playersListHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One player per line\nCommas and semicolons are also allowed'**
+  String get playersListHint;
+
+  /// No description provided for @loadFromFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Load from file'**
+  String get loadFromFile;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get loading;
+
+  /// No description provided for @split.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get split;
+
+  /// No description provided for @fileReadError.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be read.'**
+  String get fileReadError;
+
+  /// No description provided for @textFileLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be loaded. Choose a UTF-8 text file.'**
+  String get textFileLoadError;
+
+  /// No description provided for @noPlayersError.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one player.'**
+  String get noPlayersError;
+
+  /// No description provided for @duplicatePlayersError.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate names: {names}'**
+  String duplicatePlayersError(String names);
+
+  /// No description provided for @resultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get resultTitle;
+
+  /// No description provided for @resultCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Result copied'**
+  String get resultCopied;
+
+  /// No description provided for @nameTeamsByColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Name teams by color'**
+  String get nameTeamsByColor;
+
+  /// No description provided for @reshuffleTeams.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle again'**
+  String get reshuffleTeams;
+
+  /// No description provided for @createSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Create schedule'**
+  String get createSchedule;
+
+  /// No description provided for @copyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy'**
+  String get copyError;
+
+  /// No description provided for @shareError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share'**
+  String get shareError;
+
+  /// No description provided for @rename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get rename;
+
+  /// No description provided for @chooseTeamColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose team color'**
+  String get chooseTeamColor;
+
+  /// No description provided for @redoAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get redoAction;
+
+  /// No description provided for @tierListCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Tier list copied'**
+  String get tierListCopied;
+
+  /// No description provided for @leaveWithoutSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Close without saving'**
+  String get leaveWithoutSaving;
+
+  /// No description provided for @leaveWithoutSavingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The changes were not saved. Close the editor anyway?'**
+  String get leaveWithoutSavingMessage;
 }
 
 class _AppLocalizationsDelegate

@@ -29,7 +29,14 @@ void main() {
     );
     expect(
       validator.validate(value: 'A' * 25, existingNames: const []).error,
-      'Максимум 24 символов',
+      'tooLong',
+    );
+    expect(
+      validator.validate(
+        value: 'ФК-1 (Заря)',
+        existingNames: const [],
+      ).normalized,
+      'ФК-1 (Заря)',
     );
   });
 

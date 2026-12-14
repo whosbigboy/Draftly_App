@@ -1,0 +1,6 @@
+# Пример файла android/key.properties (сам файл в .gitignore).
+# Создайте keystore: keytool -genkey -v -keystore ~/draftly-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias draftly
+storePassword=change-me
+keyPassword=change-me
+keyAlias=draftly
+storeFile=/absolute/path/to/draftly-release.jks

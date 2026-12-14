@@ -6,22 +6,17 @@ import '../models/schedule_settings.dart';
 import '../models/schedule_slot.dart';
 
 class ScheduleGenerator {
-  ScheduleGenerator({
-    Random? random,
-    this.restarts = 8,
-    this.iterations = 800,
-    this.swapSidesInOddRounds = false,
-  }) : _random = random ?? Random();
+  ScheduleGenerator({Random? random, this.restarts = 8, this.iterations = 800})
+    : _random = random ?? Random();
 
   final Random _random;
   final int restarts;
   final int iterations;
 
-  /// Если true, во всех чётных турах команды A и B в матче меняются местами
-  /// (порядок матчей при этом всё равно остаётся одинаковым).
-  final bool swapSidesInOddRounds;
-
   static const _bye = -1;
+
+  /// Стоимость матчей подряд для одной команды: самое сильное ограничение.
+  static const _consecutivePenalty = 1100.0;
 
   Schedule generate(List<int> teamIds, ScheduleSettings settings) {
     if (teamIds.length < 2) {
@@ -41,58 +36,47 @@ class ScheduleGenerator {
         ? maximumFields
         : settings.fieldCount;
     final normalizedSettings = settings.copyWith(fieldCount: fieldCount);
-    final rounds = normalizedSettings.rounds;
 
-    // Все пары одного тура (каждая с каждой по одному разу).
+    // Круговая система: каждая пара играет один раз за тур, тур повторяется
+    // settings.rounds раз.
+    final roundRobin = _buildRounds(teamIds);
     final baseMatches = <Match>[
-      for (final round in _buildRounds(teamIds)) ...round,
+      for (var round = 0; round < normalizedSettings.rounds; round++)
+        for (final roundMatches in roundRobin) ...roundMatches,
     ];
 
-    // Ищем лучший порядок матчей ОДНОГО тура. Остальные туры будут
-    // его точными копиями, поэтому качество оцениваем сразу на полном
-    // расписании (с учётом стыка между турами).
-    List<ScheduleSlot> bestRoundSlots = const [];
+    // Локальный поиск порядка матчей: несколько случайных стартов, в каждом
+    // жадная раскладка по полям и обмены матчей между слотами. Стоимость
+    // считается сразу по всему расписанию, поэтому стыки туров учитываются.
+    // Ограничиваем суммарную работу на больших расписаниях, чтобы генерация
+    // не подвешивала UI-поток: на маленьких наборах лимит не срабатывает.
+    const workBudget = 64 * 1000 * 1000;
+    final workPerIteration = teamIds.length * baseMatches.length;
+    final perRestartBudget = workPerIteration == 0
+        ? iterations
+        : workBudget ~/ (restarts * workPerIteration);
+    final effectiveIterations = perRestartBudget < 25
+        ? 25
+        : (iterations < perRestartBudget ? iterations : perRestartBudget);
+
+    List<_WorkingSlot>? best;
     var bestCost = double.infinity;
     for (var restart = 0; restart < restarts; restart++) {
       final matches = List<Match>.of(baseMatches)..shuffle(_random);
       final slots = _placeMatches(matches, fieldCount);
-      final optimized = _optimize(slots, fieldCount, teamIds, rounds);
-      final cost = _cost(_repeatRounds(optimized, rounds), teamIds);
+      _optimize(slots, fieldCount, teamIds, effectiveIterations);
+      final cost = _cost(slots, teamIds);
       if (cost < bestCost) {
         bestCost = cost;
-        bestRoundSlots = optimized;
+        best = slots;
       }
     }
 
     return _buildSchedule(
-      _repeatRounds(bestRoundSlots, rounds),
+      best ?? <_WorkingSlot>[],
       teamIds,
       normalizedSettings,
     );
-  }
-
-  /// Повторяет найденный тур [rounds] раз с одинаковой очерёдностью матчей.
-  List<ScheduleSlot> _repeatRounds(List<ScheduleSlot> roundSlots, int rounds) {
-    final result = <ScheduleSlot>[];
-    for (var round = 0; round < rounds; round++) {
-      final swap = swapSidesInOddRounds && round.isOdd;
-      for (final slot in roundSlots) {
-        final matches = swap
-            ? [
-                for (final match in slot.matches)
-                  Match(teamA: match.teamB, teamB: match.teamA),
-              ]
-            : List<Match>.of(slot.matches);
-        result.add(
-          ScheduleSlot(
-            number: result.length + 1,
-            matches: List.unmodifiable(matches),
-            teamIdsInSlot: Set.unmodifiable(slot.teamIdsInSlot),
-          ),
-        );
-      }
-    }
-    return result;
   }
 
   List<List<Match>> _buildRounds(List<int> teams) {
@@ -118,9 +102,8 @@ class ScheduleGenerator {
     return rounds;
   }
 
-  List<ScheduleSlot> _placeMatches(List<Match> matches, int fieldCount) {
-    final slots = <ScheduleSlot>[];
-    var slotNumber = 1;
+  List<_WorkingSlot> _placeMatches(List<Match> matches, int fieldCount) {
+    final slots = <_WorkingSlot>[];
     final previousUsed = <int>{};
     while (matches.isNotEmpty) {
       final used = <int>{};
@@ -161,11 +144,8 @@ class ScheduleGenerator {
       }
       if (inSlot.isEmpty) break;
       slots.add(
-        ScheduleSlot(
-          number: slotNumber++,
-          matches: List.unmodifiable(inSlot),
-          teamIdsInSlot: Set.unmodifiable(used),
-        ),
+        _WorkingSlot(number: slots.length + 1, matches: inSlot)
+          ..refresh(fieldCount),
       );
       if (fieldCount == 1) {
         previousUsed
@@ -176,105 +156,77 @@ class ScheduleGenerator {
     return slots;
   }
 
-  /// Локальная оптимизация порядка матчей одного тура обменом двух матчей.
-  /// Стоимость считается по полному расписанию (все туры подряд).
-  List<ScheduleSlot> _optimize(
-    List<ScheduleSlot> slots,
+  /// Локальная оптимизация: пробуем обменять два случайных матча между
+  /// слотами и оставляем обмен, если суммарная стоимость уменьшилась.
+  /// Матчи подряд запрещены мягко: при 2-3 командах их не избежать, поэтому
+  /// они штрафуются в [_cost], а не отбрасываются.
+  void _optimize(
+    List<_WorkingSlot> slots,
     int fieldCount,
     List<int> teamIds,
-    int rounds,
+    int maxIterations,
   ) {
-    var current = List<ScheduleSlot>.of(slots);
-    var currentCost = _cost(_repeatRounds(current, rounds), teamIds);
-    for (var iteration = 0; iteration < iterations; iteration++) {
-      if (current.length < 2) break;
-      final candidate = current
-          .map(
-            (slot) => ScheduleSlot(
-              number: slot.number,
-              matches: List<Match>.of(slot.matches),
-              teamIdsInSlot: Set<int>.of(slot.teamIdsInSlot),
-            ),
-          )
-          .toList();
-
-      final firstSlot = _random.nextInt(candidate.length);
-      var secondSlot = _random.nextInt(candidate.length);
-      if (secondSlot == firstSlot) {
-        secondSlot = (firstSlot + 1) % candidate.length;
+    if (slots.length < 2) return;
+    var currentCost = _cost(slots, teamIds);
+    for (var iteration = 0; iteration < maxIterations; iteration++) {
+      final firstIndex = _random.nextInt(slots.length);
+      var secondIndex = _random.nextInt(slots.length);
+      if (secondIndex == firstIndex) {
+        secondIndex = (firstIndex + 1) % slots.length;
       }
-
-      if (candidate[firstSlot].matches.isEmpty ||
-          candidate[secondSlot].matches.isEmpty) {
+      final first = slots[firstIndex];
+      final second = slots[secondIndex];
+      if (first.matches.isEmpty || second.matches.isEmpty) continue;
+      final firstMatchIndex = _random.nextInt(first.matches.length);
+      final secondMatchIndex = _random.nextInt(second.matches.length);
+      final firstMatch = first.matches[firstMatchIndex];
+      final secondMatch = second.matches[secondMatchIndex];
+      if (firstMatch.teamA == secondMatch.teamA &&
+          firstMatch.teamB == secondMatch.teamB) {
         continue;
       }
-      final firstMatch = _random.nextInt(candidate[firstSlot].matches.length);
-      final secondMatch = _random.nextInt(candidate[secondSlot].matches.length);
-      final temporary = candidate[firstSlot].matches[firstMatch];
-      candidate[firstSlot].matches[firstMatch] =
-          candidate[secondSlot].matches[secondMatch];
-      candidate[secondSlot].matches[secondMatch] = temporary;
-      candidate[firstSlot] = _rebuildSlot(candidate[firstSlot]);
-      candidate[secondSlot] = _rebuildSlot(candidate[secondSlot]);
-
-      if (!_validFields(candidate, fieldCount)) continue;
-      final candidateCost = _cost(_repeatRounds(candidate, rounds), teamIds);
+      first.matches[firstMatchIndex] = secondMatch;
+      second.matches[secondMatchIndex] = firstMatch;
+      first.refresh(fieldCount);
+      second.refresh(fieldCount);
+      if (!first.valid || !second.valid) {
+        first.matches[firstMatchIndex] = firstMatch;
+        second.matches[secondMatchIndex] = secondMatch;
+        first.refresh(fieldCount);
+        second.refresh(fieldCount);
+        continue;
+      }
+      final candidateCost = _cost(slots, teamIds);
       if (candidateCost < currentCost) {
-        current = candidate;
         currentCost = candidateCost;
+      } else {
+        first.matches[firstMatchIndex] = firstMatch;
+        second.matches[secondMatchIndex] = secondMatch;
+        first.refresh(fieldCount);
+        second.refresh(fieldCount);
       }
     }
-    return current;
   }
 
-  ScheduleSlot _rebuildSlot(ScheduleSlot slot) {
-    final used = <int>{};
-    for (final match in slot.matches) {
-      used.addAll([match.teamA, match.teamB]);
-    }
-    return ScheduleSlot(
-      number: slot.number,
-      matches: List.unmodifiable(slot.matches),
-      teamIdsInSlot: Set.unmodifiable(used),
-    );
-  }
-
-  /// Структурная проверка: в слоте не больше матчей, чем полей, и ни одна
-  /// команда не играет дважды. Матчи подряд штрафуются в [_cost], а не
-  /// запрещаются жёстко (при 2-3 командах их не избежать).
-  bool _validFields(List<ScheduleSlot> slots, int fieldCount) {
-    for (final slot in slots) {
-      if (slot.matches.length > fieldCount) return false;
-      final ids = <int>{};
-      for (final match in slot.matches) {
-        if (match.teamA == match.teamB) return false;
-        if (!ids.add(match.teamA) || !ids.add(match.teamB)) return false;
-      }
-    }
-    return true;
-  }
-
-  double _cost(List<ScheduleSlot> slots, List<int> teamIds) {
+  double _cost(List<_WorkingSlot> slots, List<int> teamIds) {
     var cost = 0.0;
     for (final teamId in teamIds) {
-      final appearances = <int>[];
+      var previous = -1;
       for (var index = 0; index < slots.length; index++) {
-        if (slots[index].teamIdsInSlot.contains(teamId)) {
-          appearances.add(index);
+        if (!slots[index].teamIds.contains(teamId)) continue;
+        if (previous >= 0) {
+          final gap = index - previous;
+          if (gap == 1) cost += _consecutivePenalty;
+          cost += gap * gap * 0.1;
         }
-      }
-      if (appearances.length < 2) continue;
-      for (var index = 1; index < appearances.length; index++) {
-        final gap = appearances[index] - appearances[index - 1];
-        if (gap == 1) cost += 1100; // матчи подряд: самый большой штраф
-        cost += gap * gap * 0.1; // равномерность пауз
+        previous = index;
       }
     }
     return cost;
   }
 
   Schedule _buildSchedule(
-    List<ScheduleSlot> slots,
+    List<_WorkingSlot> slots,
     List<int> teamIds,
     ScheduleSettings settings,
   ) {
@@ -304,5 +256,26 @@ class ScheduleGenerator {
     }
 
     return Schedule(slots: List.unmodifiable(numberedSlots));
+  }
+}
+
+/// Изменяемый слот, над которым работает оптимизатор.
+class _WorkingSlot {
+  _WorkingSlot({required this.number, required List<Match> matches})
+    : matches = List<Match>.of(matches);
+
+  final int number;
+  final List<Match> matches;
+  final Set<int> teamIds = <int>{};
+  bool valid = true;
+
+  void refresh(int fieldCount) {
+    teamIds.clear();
+    var ok = matches.length <= fieldCount;
+    for (final match in matches) {
+      if (match.teamA == match.teamB) ok = false;
+      if (!teamIds.add(match.teamA) || !teamIds.add(match.teamB)) ok = false;
+    }
+    valid = ok;
   }
 }

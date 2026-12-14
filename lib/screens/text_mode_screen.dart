@@ -1,17 +1,12 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/app_localizations.dart';
+import '../services/text_players_file_service.dart';
 import '../services/text_players_parser.dart';
 import 'result_screen.dart';
 
 class TextModeScreen extends StatefulWidget {
-  const TextModeScreen({super.key, this.importOnOpen = false});
-
-  final bool importOnOpen;
+  const TextModeScreen({super.key});
 
   @override
   State<TextModeScreen> createState() => _TextModeScreenState();
@@ -21,17 +16,10 @@ class _TextModeScreenState extends State<TextModeScreen> {
   final _playersController = TextEditingController();
   final _teamsController = TextEditingController(text: '2');
   final _parser = const TextPlayersParser();
+  final _fileService = const TextPlayersFileService();
   bool _isPickingFile = false;
 
   int get _playerCount => _parser.parse(_playersController.text).length;
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.importOnOpen) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _loadLastFile());
-    }
-  }
 
   @override
   void dispose() {
@@ -41,44 +29,18 @@ class _TextModeScreenState extends State<TextModeScreen> {
   }
 
   Future<void> _pickFile() async {
-    if (_isPickingFile) {
-      return;
-    }
+    if (_isPickingFile) return;
+    final l10n = AppLocalizations.of(context);
     setState(() => _isPickingFile = true);
     try {
-      final result = await FilePicker.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: ['txt'],
-        withData: true,
-      );
-      if (result == null || result.files.isEmpty) {
-        return;
-      }
-      final selected = result.files.single;
-      final bytes =
-          selected.bytes ??
-          (selected.path == null
-              ? null
-              : await File(selected.path!).readAsBytes());
-      if (bytes == null) {
-        throw const FormatException('Не удалось прочитать файл.');
-      }
-      var text = utf8.decode(bytes, allowMalformed: false);
-      if (text.startsWith('\uFEFF')) {
-        text = text.substring(1);
-      }
-      _playersController.text = text
-          .replaceAll('\r\n', '\n')
-          .replaceAll('\r', '\n');
-      if (selected.path != null) {
-        final preferences = await SharedPreferences.getInstance();
-        await preferences.setString('last_text_file_path', selected.path!);
-      }
+      final picked = await _fileService.pick();
+      if (picked == null || !mounted) return;
+      _playersController.text = picked.text;
       setState(() {});
-    } on FormatException catch (error) {
-      _showError(error.message);
+    } on FormatException {
+      _showError(l10n.fileReadError);
     } on Object {
-      _showError('Не удалось загрузить файл. Выберите текстовый файл UTF-8.');
+      _showError(l10n.textFileLoadError);
     } finally {
       if (mounted) {
         setState(() => _isPickingFile = false);
@@ -86,38 +48,16 @@ class _TextModeScreenState extends State<TextModeScreen> {
     }
   }
 
-  Future<void> _loadLastFile() async {
-    final preferences = await SharedPreferences.getInstance();
-    final path = preferences.getString('last_text_file_path');
-    if (path == null) {
-      await _pickFile();
-      return;
-    }
-    try {
-      final bytes = await File(path).readAsBytes();
-      var text = utf8.decode(bytes, allowMalformed: false);
-      if (text.startsWith('\uFEFF')) text = text.substring(1);
-      if (mounted) {
-        setState(() {
-          _playersController.text = text
-              .replaceAll('\r\n', '\n')
-              .replaceAll('\r', '\n');
-        });
-      }
-    } on Object {
-      if (mounted) _showError('Последний файл не найден. Выберите его заново.');
-    }
-  }
-
   void _split() {
+    final l10n = AppLocalizations.of(context);
     final players = _parser.parse(_playersController.text);
     final teamCount = int.tryParse(_teamsController.text.trim());
     if (players.isEmpty) {
-      _showError('Добавьте хотя бы одного игрока.');
+      _showError(l10n.noPlayersError);
       return;
     }
     if (teamCount == null || teamCount < 2 || teamCount > players.length) {
-      _showError('Число команд должно быть от 2 до ${players.length}.');
+      _showError(l10n.teamCountRangeError(players.length));
       return;
     }
     final names = <String>{};
@@ -128,7 +68,7 @@ class _TextModeScreenState extends State<TextModeScreen> {
       }
     }
     if (duplicates.isNotEmpty) {
-      _showError('Повторяются имена: ${duplicates.join(', ')}');
+      _showError(l10n.duplicatePlayersError(duplicates.join(', ')));
       return;
     }
     Navigator.of(context).push(
@@ -139,17 +79,17 @@ class _TextModeScreenState extends State<TextModeScreen> {
   }
 
   void _showError(String message) {
-    if (mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(message)));
-    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Игроки')),
+      appBar: AppBar(title: Text(l10n.playersTitle)),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -158,36 +98,35 @@ class _TextModeScreenState extends State<TextModeScreen> {
             minLines: 8,
             maxLines: 14,
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-              labelText: 'Список игроков',
-              hintText:
-                  'Один игрок на строку\nМожно использовать запятые и точку с запятой',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.playersListLabel,
+              hintText: l10n.playersListHint,
+              border: const OutlineInputBorder(),
               alignLabelWithHint: true,
             ),
           ),
           const SizedBox(height: 8),
-          Text('Игроков: $_playerCount'),
+          Text(l10n.playerCountLabel(_playerCount)),
           const SizedBox(height: 16),
           OutlinedButton.icon(
             onPressed: _isPickingFile ? null : _pickFile,
             icon: const Icon(Icons.upload_file),
-            label: Text(_isPickingFile ? 'Загрузка...' : 'Загрузить из файла'),
+            label: Text(_isPickingFile ? l10n.loading : l10n.loadFromFile),
           ),
           const SizedBox(height: 20),
           TextField(
             controller: _teamsController,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Количество команд',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.teamCountLabel,
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 20),
           FilledButton.icon(
             onPressed: _split,
             icon: const Icon(Icons.shuffle),
-            label: const Text('Разделить'),
+            label: Text(l10n.split),
           ),
         ],
       ),

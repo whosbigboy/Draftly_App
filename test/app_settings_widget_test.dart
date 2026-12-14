@@ -148,7 +148,7 @@ void main() {
     });
   }
 
-  test('pubspec and README identify version 8.2 consistently', () {
+  test('pubspec and README identify version 8.3 consistently', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
     final readme = File('README.md').readAsStringSync();
     final version = RegExp(
@@ -157,9 +157,13 @@ void main() {
     ).firstMatch(pubspec);
 
     expect(version, isNotNull);
-    expect(version!.group(1), '8.2');
-    expect(version.group(2), '16');
-    expect(readme, contains('Текущая версия: 8.2'));
+    expect(version!.group(1), '8.3');
+    expect(version.group(2), '17');
+    expect(readme, contains('Текущая версия: 8.3'));
+    expect(
+      readme.indexOf('| 8.3 | малая |'),
+      lessThan(readme.indexOf('| 8.2 | малая |')),
+    );
     expect(
       readme.indexOf('| 8.2 | малая |'),
       lessThan(readme.indexOf('| 8.0 | большая |')),

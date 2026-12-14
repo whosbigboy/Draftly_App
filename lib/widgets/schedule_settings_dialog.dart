@@ -2,23 +2,36 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/constants/settings_keys.dart';
 import '../l10n/app_localizations.dart';
 import '../models/schedule_settings.dart';
 import '../services/schedule_settings_validator.dart';
 
 class ScheduleSettingsDialog extends StatefulWidget {
-  const ScheduleSettingsDialog({super.key, required this.teamCount});
+  const ScheduleSettingsDialog({
+    super.key,
+    required this.teamCount,
+    this.initialSettings,
+  });
 
   final int teamCount;
+
+  /// Если задано, диалог редактирует существующие настройки вместо
+  /// значений по умолчанию из настроек приложения.
+  final ScheduleSettings? initialSettings;
 
   static Future<ScheduleSettings?> show({
     required BuildContext context,
     required int teamCount,
+    ScheduleSettings? initialSettings,
   }) {
     return showDialog<ScheduleSettings>(
       context: context,
       barrierDismissible: true,
-      builder: (_) => ScheduleSettingsDialog(teamCount: teamCount),
+      builder: (_) => ScheduleSettingsDialog(
+        teamCount: teamCount,
+        initialSettings: initialSettings,
+      ),
     );
   }
 
@@ -42,9 +55,19 @@ class _ScheduleSettingsDialogState extends State<ScheduleSettingsDialog> {
   }
 
   Future<void> _load() async {
+    if (widget.initialSettings case final initial?) {
+      if (!mounted) return;
+      setState(() {
+        _roundsController.text = '${initial.rounds}';
+        _fieldsController.text =
+            '${initial.fieldCount.clamp(1, fieldsMaximum)}';
+        _loaded = true;
+      });
+      return;
+    }
     final preferences = await SharedPreferences.getInstance();
-    final rounds = (preferences.getInt('schedule_rounds') ?? 1).clamp(1, 10);
-    final fields = (preferences.getInt('schedule_fields') ?? 1).clamp(
+    final rounds = (preferences.getInt(scheduleRoundsKey) ?? 1).clamp(1, 10);
+    final fields = (preferences.getInt(scheduleFieldsKey) ?? 1).clamp(
       1,
       fieldsMaximum,
     );
@@ -107,8 +130,8 @@ class _ScheduleSettingsDialogState extends State<ScheduleSettingsDialog> {
       return;
     }
     final preferences = await SharedPreferences.getInstance();
-    await preferences.setInt('schedule_rounds', rounds);
-    await preferences.setInt('schedule_fields', fields);
+    await preferences.setInt(scheduleRoundsKey, rounds);
+    await preferences.setInt(scheduleFieldsKey, fields);
     if (!mounted) return;
     Navigator.pop(
       context,
@@ -201,7 +224,7 @@ class _ScheduleSettingsDialogState extends State<ScheduleSettingsDialog> {
         ),
         FilledButton(
           onPressed: valid ? _create : null,
-          child: Text(l10n.create),
+          child: Text(widget.initialSettings == null ? l10n.create : l10n.save),
         ),
       ],
     );

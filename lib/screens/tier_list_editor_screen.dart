@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/utils/color_utils.dart';
 import '../l10n/app_localizations.dart';
 import '../models/tier_list_document.dart';
 import '../services/tier_list_operations.dart';
@@ -20,7 +21,8 @@ class TierListEditorScreen extends ConsumerStatefulWidget {
       _TierListEditorScreenState();
 }
 
-class _TierListEditorScreenState extends ConsumerState<TierListEditorScreen> {
+class _TierListEditorScreenState extends ConsumerState<TierListEditorScreen>
+    with WidgetsBindingObserver {
   late TierListEditorHistory _history;
   final _operations = TierListOperations();
   final _scrollController = ScrollController();
@@ -39,15 +41,28 @@ class _TierListEditorScreenState extends ConsumerState<TierListEditorScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _history = TierListEditorHistory(document: widget.document);
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _saveDebounce?.cancel();
     _autoScrollTimer?.cancel();
     _scrollController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      if (_saveDebounce?.isActive ?? false) {
+        unawaited(_saveNow());
+      }
+    }
   }
 
   void _apply(TierListDocument next) {
@@ -115,8 +130,28 @@ class _TierListEditorScreenState extends ConsumerState<TierListEditorScreen> {
     await _saveNow();
     if (!mounted) return;
     if (!_saved) {
-      _leaving = false;
-      return;
+      final l10n = AppLocalizations.of(context);
+      final discard = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.tierListSaveError),
+          content: Text(l10n.leaveWithoutSavingMessage),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.leaveWithoutSaving),
+            ),
+          ],
+        ),
+      );
+      if (discard != true || !mounted) {
+        _leaving = false;
+        return;
+      }
     }
     setState(() => _allowPop = true);
     await WidgetsBinding.instance.endOfFrame;
@@ -186,7 +221,7 @@ class _TierListEditorScreenState extends ConsumerState<TierListEditorScreen> {
               icon: const Icon(Icons.undo),
             ),
             IconButton(
-              tooltip: l10n.retry,
+              tooltip: l10n.redoAction,
               onPressed: _history.canRedo ? _redo : null,
               icon: const Icon(Icons.redo),
             ),
@@ -260,7 +295,7 @@ class _TierListEditorScreenState extends ConsumerState<TierListEditorScreen> {
         try {
           await ref.read(tierListsProvider.notifier).duplicate(_document.id);
           if (mounted) {
-            _showMessage(AppLocalizations.of(context).duplicateTierList);
+            _showMessage(AppLocalizations.of(context).tierListCopied);
           }
         } on TierListLimitException {
           if (mounted) {
@@ -577,7 +612,7 @@ class _TierListEditorScreenState extends ConsumerState<TierListEditorScreen> {
               ListTile(
                 title: Text(tier.label),
                 leading: CircleAvatar(
-                  backgroundColor: _parseColor(tier.colorHex),
+                  backgroundColor: parseHexColor(tier.colorHex),
                 ),
                 onTap: () => Navigator.pop(context, tier.id),
               ),
@@ -1028,8 +1063,3 @@ enum _TierAction {
 }
 
 enum _ItemAction { edit, move, delete }
-
-Color _parseColor(String hex) {
-  final value = int.tryParse(hex.replaceFirst('#', ''), radix: 16) ?? 0x808080;
-  return Color(0xFF000000 | value);
-}

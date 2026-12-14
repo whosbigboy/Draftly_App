@@ -21,8 +21,8 @@ class PlatformTierListImportService implements TierListImportService {
       allowedExtensions: const ['tiers'],
       withData: true,
     );
-    final file = result?.files.single;
-    if (file == null) return null;
+    if (result == null || result.files.isEmpty) return null;
+    final file = result.files.single;
     final bytes = file.bytes ?? await _readFile(file.path);
     if (bytes == null) {
       throw const FormatException('The selected file could not be read.');

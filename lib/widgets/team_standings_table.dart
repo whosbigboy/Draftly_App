@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../models/standing_row.dart';
 import '../models/team.dart';
 import 'team_color_marker.dart';
@@ -24,6 +25,7 @@ class TeamStandingsTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Card(
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -95,7 +97,7 @@ class TeamStandingsTable extends StatelessWidget {
                                   vertical: 8,
                                 ),
                                 child: Text(
-                                  team.name ?? 'Команда ${team.number}',
+                                  team.name ?? l10n.teamNumber(team.number),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(fontSize: 12),

@@ -4,9 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/app_localizations.dart';
 import '../models/match.dart';
 import '../models/team.dart';
-import '../models/team_color.dart';
 import '../services/player_statistics_calculator.dart';
 import '../state/match_scores_provider.dart';
+import 'team_color_fill.dart';
 
 class PlayerStatisticsTables extends StatelessWidget {
   const PlayerStatisticsTables({
@@ -379,17 +379,8 @@ TableRow _playerStatisticsRow({
               margin: const EdgeInsets.only(right: 4),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: team.color.isMulticolor ? null : Color(team.color.argb),
-                gradient: team.color.isMulticolor
-                    ? const LinearGradient(
-                        colors: [
-                          Colors.red,
-                          Colors.yellow,
-                          Colors.green,
-                          Colors.blue,
-                        ],
-                      )
-                    : null,
+                color: teamColorFill(team.color),
+                gradient: teamColorGradient(team.color),
               ),
             ),
             Expanded(

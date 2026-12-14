@@ -60,35 +60,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadTierListFile => 'Load from file (.tiers)';
 
   @override
-  String get tierListPickerEmpty =>
-      'No tier lists. Create one in “Tier list” or load a file.';
-
-  @override
-  String get openTierListConstructor => 'Open tier-list constructor';
-
-  @override
-  String get splitSettingsTitle => 'Split settings';
-
-  @override
-  String get participatesInSplit => 'Participates in split';
-
-  @override
-  String get notParticipating => 'Not participating';
-
-  @override
-  String get flipStrength => 'Flip strength';
-
-  @override
-  String get unrankedParticipation => 'Unranked players participate';
-
-  @override
-  String get tierWeight => 'Weight';
-
-  @override
   String get teamCountLabel => 'Number of teams';
-
-  @override
-  String get invalidTeamCount => 'Enter a team count of at least 2.';
 
   @override
   String get balancePlayerCountLabel => 'Balance player count';
@@ -97,22 +69,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get splitByStrength => 'Split by strength';
 
   @override
-  String get noActivePlayers => 'Add present players to participating tiers.';
-
-  @override
-  String notEnoughPlayersForTeams(int teams, int players) {
-    return '$players participating players are required for $teams teams.';
-  }
+  String get noActivePlayers => 'Add present players to at least one tier.';
 
   @override
   String get invalidTierWeight =>
-      'Each participating tier must have a non-negative numeric weight.';
-
-  @override
-  String get tierSettingsLoadError => 'Could not load saved tier weights.';
-
-  @override
-  String get tierSettingsSaveError => 'Could not save split settings.';
+      'Each tier must have a non-negative numeric weight.';
 
   @override
   String get saveToMyTierLists => 'Save to my tier lists';
@@ -145,11 +106,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tierListSaved => 'Tier list saved';
-
-  @override
-  String defaultImportedTierListTitle(String date) {
-    return 'Tier list $date';
-  }
 
   @override
   String get tierListLibraryTitle => 'Tier lists';
@@ -185,9 +141,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get tierListCreated => 'Tier list created';
-
-  @override
   String get tierListSaveError => 'Could not save tier list';
 
   @override
@@ -196,10 +149,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tierListLimitReached =>
       'You can save up to 30 tier lists. Delete one to add another.';
-
-  @override
-  String get tierListImportedItemsSkipped =>
-      'Some non-text entries were skipped during import.';
 
   @override
   String get openTierList => 'Open';
@@ -224,9 +173,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tierListDeleted => 'Tier list deleted';
-
-  @override
-  String get tierListDeleteUndone => 'Tier list restored';
 
   @override
   String get tierListTitle => 'Tier-list title';
@@ -303,9 +249,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gridColumns => 'Grid columns';
 
   @override
-  String get exportOptions => 'Export tier list';
-
-  @override
   String get shareFile => 'Share…';
 
   @override
@@ -325,9 +268,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invalidTierData => 'Check the tier name, text, or color value.';
-
-  @override
-  String get tierListRenamed => 'Tier list renamed';
 
   @override
   String get addPlayersToTiers => 'Add players to the appropriate tiers.';
@@ -741,4 +681,127 @@ class AppLocalizationsEn extends AppLocalizations {
   String winner(String team) {
     return 'Winner: $team';
   }
+
+  @override
+  String get teamWeightsTitle => 'Tier weights';
+
+  @override
+  String get resetWeights => 'Reset weights';
+
+  @override
+  String get finishEditingTier => 'Finish editing';
+
+  @override
+  String get removePlayerFromTier => 'Remove player from tier';
+
+  @override
+  String get newPlayerNameHint => 'New player name';
+
+  @override
+  String get addPlayer => 'Add player';
+
+  @override
+  String teamCountRangeError(int max) {
+    return 'Team count must be from 2 to $max.';
+  }
+
+  @override
+  String get duplicatePlayerNamesError => 'Player names must be unique.';
+
+  @override
+  String get tierModeNoList => 'Choose a tier list or load a .tiers file.';
+
+  @override
+  String get renameTeamTitle => 'Rename team';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
+  String get teamNameEmpty => 'Team name cannot be empty';
+
+  @override
+  String teamNameTooLong(int max) {
+    return 'Use $max characters or fewer';
+  }
+
+  @override
+  String get teamNameDuplicate => 'This name is already in use';
+
+  @override
+  String get teamNameInvalidChar => 'Unsupported character';
+
+  @override
+  String get playersTitle => 'Players';
+
+  @override
+  String get playersListLabel => 'Player list';
+
+  @override
+  String get playersListHint =>
+      'One player per line\nCommas and semicolons are also allowed';
+
+  @override
+  String get loadFromFile => 'Load from file';
+
+  @override
+  String get loading => 'Loading...';
+
+  @override
+  String get split => 'Split';
+
+  @override
+  String get fileReadError => 'The file could not be read.';
+
+  @override
+  String get textFileLoadError =>
+      'The file could not be loaded. Choose a UTF-8 text file.';
+
+  @override
+  String get noPlayersError => 'Add at least one player.';
+
+  @override
+  String duplicatePlayersError(String names) {
+    return 'Duplicate names: $names';
+  }
+
+  @override
+  String get resultTitle => 'Result';
+
+  @override
+  String get resultCopied => 'Result copied';
+
+  @override
+  String get nameTeamsByColor => 'Name teams by color';
+
+  @override
+  String get reshuffleTeams => 'Shuffle again';
+
+  @override
+  String get createSchedule => 'Create schedule';
+
+  @override
+  String get copyError => 'Could not copy';
+
+  @override
+  String get shareError => 'Could not share';
+
+  @override
+  String get rename => 'Rename';
+
+  @override
+  String get chooseTeamColor => 'Choose team color';
+
+  @override
+  String get redoAction => 'Redo';
+
+  @override
+  String get tierListCopied => 'Tier list copied';
+
+  @override
+  String get leaveWithoutSaving => 'Close without saving';
+
+  @override
+  String get leaveWithoutSavingMessage =>
+      'The changes were not saved. Close the editor anyway?';
 }

@@ -61,7 +61,7 @@ class _PlayerRenameDialogState extends State<PlayerRenameDialog> {
       ignoreName: widget.player.name,
     );
     if (!result.isValid) {
-      setState(() => _error = result.error);
+      setState(() => _error = result.error ?? 'duplicate');
       return;
     }
     Navigator.pop(context, result.normalized);
@@ -90,8 +90,12 @@ class _PlayerRenameDialogState extends State<PlayerRenameDialog> {
               ? l10n.playerNameRequired
               : _error == 'tooLong'
               ? l10n.playerNameTooLong
+              : _error == 'duplicate'
+              ? l10n.playerNameDuplicate
               : null,
-          helperText: result.hasDuplicate ? l10n.playerNameDuplicate : null,
+          helperText: _error == null && result.hasDuplicate
+              ? l10n.playerNameDuplicate
+              : null,
           suffixText:
               '${_validator.normalize(_controller.text).runes.length}/${PlayerNameValidator.maxLength}',
         ),

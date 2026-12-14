@@ -171,34 +171,26 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
   }
 
   String _asText() {
+    final l10n = AppLocalizations.of(context);
     final buffer = StringBuffer('Draftly\n\n');
     final locale = Localizations.localeOf(context).languageCode;
     for (final team in _result.teams) {
       buffer.writeln(
-        '${team.name ?? 'Команда ${team.number}'} '
+        '${team.name ?? l10n.teamNumber(team.number)} '
         '(${team.color.localizedName(locale)}):',
       );
       for (final player in team.players) {
         buffer.writeln('- ${player.name}');
       }
-      buffer.writeln('Игроков: ${team.playerCount}');
+      buffer.writeln(l10n.playerCountLabel(team.playerCount));
       if (widget.weights != null) {
-        buffer.writeln('Сила: ${team.strength}');
+        buffer.writeln(l10n.teamStrengthLabel(team.strength));
       }
       buffer.writeln();
     }
-    final isRussian = locale == 'ru';
-    buffer.writeln(
-      isRussian
-          ? 'Разница в количестве игроков: ${_result.difference}'
-          : 'Player count difference: ${_result.difference}',
-    );
+    buffer.writeln(l10n.playerCountDifference(_result.difference));
     if (widget.weights != null) {
-      buffer.writeln(
-        isRussian
-            ? 'Разница сил: ${_result.strengthDifference}'
-            : 'Strength difference: ${_result.strengthDifference}',
-      );
+      buffer.writeln(l10n.strengthDifference(_result.strengthDifference));
     }
     return buffer.toString();
   }
@@ -206,6 +198,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
   Future<void> _setNameByColor(bool value) async {
     final preferences = await SharedPreferences.getInstance();
     await preferences.setBool('name_teams_by_color', value);
+    if (!mounted) return;
     setState(() => _nameByColor = value);
     ref
         .read(manualTeamsProvider.notifier)
@@ -456,15 +449,30 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
     ).showSnackBar(SnackBar(content: Text(l10n.teamsReset)));
   }
 
-  void _copy() {
-    Clipboard.setData(ClipboardData(text: _asText()));
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Результат скопирован')));
+  Future<void> _copy() async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      await Clipboard.setData(ClipboardData(text: _asText()));
+      _showMessage(l10n.resultCopied);
+    } on Object {
+      _showMessage(l10n.copyError);
+    }
   }
 
   Future<void> _share() async {
-    await SharePlus.instance.share(ShareParams(text: _asText()));
+    final l10n = AppLocalizations.of(context);
+    try {
+      await SharePlus.instance.share(ShareParams(text: _asText()));
+    } on Object {
+      _showMessage(l10n.shareError);
+    }
+  }
+
+  void _showMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -477,16 +485,16 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Результат'),
+        title: Text(l10n.resultTitle),
         actions: [
           IconButton(
             onPressed: _copy,
-            tooltip: 'Копировать',
+            tooltip: l10n.copy,
             icon: const Icon(Icons.copy),
           ),
           IconButton(
             onPressed: _share,
-            tooltip: 'Поделиться',
+            tooltip: l10n.share,
             icon: const Icon(Icons.share),
           ),
         ],
@@ -497,11 +505,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
         children: [
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text(
-              Localizations.localeOf(context).languageCode == 'ru'
-                  ? 'Называть команды по цвету'
-                  : 'Name teams by color',
-            ),
+            title: Text(l10n.nameTeamsByColor),
             value: _nameByColor,
             onChanged: _setNameByColor,
           ),
@@ -553,7 +557,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
           FilledButton.icon(
             onPressed: _shuffle,
             icon: const Icon(Icons.shuffle),
-            label: const Text('Перемешать заново'),
+            label: Text(l10n.reshuffleTeams),
           ),
           const SizedBox(height: 10),
           FilledButton.tonalIcon(
@@ -589,11 +593,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                     );
                   },
             icon: const Icon(Icons.calendar_month),
-            label: Text(
-              Localizations.localeOf(context).languageCode == 'ru'
-                  ? 'Составить расписание'
-                  : 'Create schedule',
-            ),
+            label: Text(l10n.createSchedule),
           ),
         ],
       ),

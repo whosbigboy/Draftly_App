@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
+
 class TierSplitControls extends StatelessWidget {
   const TierSplitControls({
     super.key,
@@ -22,11 +24,15 @@ class TierSplitControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 8),
-        Text('Вес тиров', style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          l10n.teamWeightsTitle,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         Wrap(
           spacing: 8,
           children: [
@@ -46,7 +52,7 @@ class TierSplitControls extends StatelessWidget {
           alignment: Alignment.centerRight,
           child: TextButton(
             onPressed: onResetWeights,
-            child: const Text('Сбросить веса'),
+            child: Text(l10n.resetWeights),
           ),
         ),
         const SizedBox(height: 16),
@@ -54,14 +60,14 @@ class TierSplitControls extends StatelessWidget {
           key: const ValueKey('tier_mode_team_count'),
           controller: teamCountController,
           keyboardType: TextInputType.number,
-          decoration: const InputDecoration(
-            labelText: 'Количество команд',
-            border: OutlineInputBorder(),
+          decoration: InputDecoration(
+            labelText: l10n.teamCountLabel,
+            border: const OutlineInputBorder(),
           ),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Выровнять количество игроков'),
+          title: Text(l10n.balancePlayerCountLabel),
           value: balanceCount,
           onChanged: onBalanceCountChanged,
         ),
@@ -69,7 +75,7 @@ class TierSplitControls extends StatelessWidget {
           child: FilledButton.icon(
             onPressed: onSplit,
             icon: const Icon(Icons.balance),
-            label: const Text('Разделить по силе'),
+            label: Text(l10n.splitByStrength),
           ),
         ),
       ],

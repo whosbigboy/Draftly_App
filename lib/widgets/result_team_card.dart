@@ -5,6 +5,7 @@ import '../l10n/app_localizations.dart';
 import '../models/player.dart';
 import '../models/team.dart';
 import '../models/team_color.dart';
+import 'team_color_fill.dart';
 
 class DraggedPlayer {
   const DraggedPlayer({required this.player, required this.sourceTeamNumber});
@@ -64,21 +65,8 @@ class ResultTeamCard extends StatelessWidget {
                   Container(
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      gradient: team.color.isMulticolor
-                          ? const LinearGradient(
-                              colors: [
-                                Colors.red,
-                                Colors.orange,
-                                Colors.yellow,
-                                Colors.green,
-                                Colors.blue,
-                                Colors.purple,
-                              ],
-                            )
-                          : null,
-                      color: team.color.isMulticolor
-                          ? null
-                          : Color(team.color.argb),
+                      gradient: teamColorGradient(team.color),
+                      color: teamColorFill(team.color),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     padding: const EdgeInsets.symmetric(
@@ -95,19 +83,8 @@ class ResultTeamCard extends StatelessWidget {
                             height: 28,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              gradient: team.color.isMulticolor
-                                  ? const LinearGradient(
-                                      colors: [
-                                        Colors.red,
-                                        Colors.orange,
-                                        Colors.green,
-                                        Colors.blue,
-                                      ],
-                                    )
-                                  : null,
-                              color: team.color.isMulticolor
-                                  ? null
-                                  : Color(team.color.argb),
+                              gradient: teamColorGradient(team.color),
+                              color: teamColorFill(team.color),
                               border: Border.all(
                                 color: team.color.isDark
                                     ? Colors.white
@@ -131,11 +108,7 @@ class ResultTeamCard extends StatelessWidget {
                           ),
                         ),
                         IconButton(
-                          tooltip:
-                              Localizations.localeOf(context).languageCode ==
-                                  'ru'
-                              ? 'Переименовать'
-                              : 'Rename',
+                          tooltip: l10n.rename,
                           onPressed: onRenamePressed,
                           icon: Icon(
                             Icons.edit,
@@ -148,10 +121,9 @@ class ResultTeamCard extends StatelessWidget {
                     ),
                   ),
                   const Divider(),
-                  ...team.players.map((player) {
-                    final playerId = team.playerIdAt(
-                      team.players.indexOf(player),
-                    );
+                  ...team.players.asMap().entries.map((entry) {
+                    final player = entry.value;
+                    final playerId = team.playerIdAt(entry.key);
                     final data = DraggedPlayer(
                       player: player,
                       sourceTeamNumber: team.number,

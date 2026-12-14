@@ -54,6 +54,36 @@ void main() {
     expect(await _storedSchedules(), hasLength(1));
   });
 
+  testWidgets('schedule settings can be changed after creation', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1000, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(_newSchedule()));
+    await tester.pumpAndSettle();
+    final before = find.byKey(const ValueKey('schedule_match_1')).evaluate();
+    expect(before, isNotEmpty);
+
+    await tester.tap(find.byTooltip('Настройки расписания'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('+').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Сохранить'));
+    await tester.pumpAndSettle();
+
+    // Больше туров — больше матчей в расписании.
+    final matches = find.byWidgetPredicate(
+      (widget) =>
+          widget.key is ValueKey<String> &&
+          (widget.key! as ValueKey<String>).value.startsWith('schedule_match_'),
+    );
+    expect(matches.evaluate().length, greaterThan(1));
+    await tester.tap(find.text('Составы'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('score changes are persisted after the debounce', (tester) async {
     await tester.pumpWidget(_app(_newSchedule()));
     await tester.pumpAndSettle();
@@ -178,6 +208,9 @@ void main() {
   testWidgets('show-all control appears at the right of long table headers', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(1000, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(_app(_playerStatsSchedule()));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Таблица'));
@@ -218,6 +251,9 @@ void main() {
   testWidgets(
     'expanded player table shows all rows, updates live, and closes',
     (tester) async {
+      tester.view.physicalSize = const Size(1000, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final container = ProviderContainer();
       addTearDown(container.dispose);
       await tester.pumpWidget(

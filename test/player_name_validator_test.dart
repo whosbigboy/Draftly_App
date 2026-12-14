@@ -31,13 +31,14 @@ void main() {
     );
   });
 
-  test('warns about duplicate names but leaves them valid', () {
+  test('treats duplicate names as invalid', () {
     final result = validator.validate(
       value: 'ALEX',
       existingNames: const ['Alex'],
     );
 
-    expect(result.isValid, isTrue);
+    expect(result.isValid, isFalse);
     expect(result.hasDuplicate, isTrue);
+    expect(result.error, isNull);
   });
 }

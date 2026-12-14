@@ -4,6 +4,7 @@ import '../l10n/app_localizations.dart';
 import '../models/match.dart';
 import '../models/team.dart';
 import '../models/team_color.dart';
+import 'team_color_fill.dart';
 
 class ScheduleMatchCard extends StatelessWidget {
   const ScheduleMatchCard({
@@ -185,12 +186,8 @@ class _TeamColorMarker extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: color.isMulticolor ? null : Color(color.argb),
-        gradient: color.isMulticolor
-            ? const LinearGradient(
-                colors: [Colors.red, Colors.orange, Colors.green, Colors.blue],
-              )
-            : null,
+        color: teamColorFill(color),
+        gradient: teamColorGradient(color),
         border: Border.all(
           color: color.isDark ? Colors.white70 : Colors.black54,
           width: 1,

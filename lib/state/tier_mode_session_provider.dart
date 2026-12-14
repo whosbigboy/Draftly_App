@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/player.dart';
 import '../models/tier_list.dart';
 import '../models/tier_list_document.dart';
+import '../services/tier_list_operations.dart';
 import '../services/tier_mode_file_service.dart';
 import 'tier_presence_provider.dart';
 
@@ -20,7 +21,6 @@ class TierModeSessionState {
     this.document,
     this.tiers = const {},
     this.weights = const {},
-    this.participatingTiers = const {},
     this.source,
     this.isModified = false,
   });
@@ -28,12 +28,12 @@ class TierModeSessionState {
   final TierListDocument? document;
   final Map<int, List<Player>> tiers;
   final Map<int, int> weights;
-  final Set<int> participatingTiers;
   final String? source;
   final bool isModified;
 
   String? get title => document?.title;
-  bool get canSaveToLibrary => source == 'file' && document != null;
+  bool get canSaveToLibrary =>
+      document != null && (source == 'file' || isModified);
 }
 
 class TierModeSessionController extends Notifier<TierModeSessionState> {
@@ -43,32 +43,32 @@ class TierModeSessionController extends Notifier<TierModeSessionState> {
   Future<TierModeFile?> pickFile() =>
       ref.read(tierModeFileServiceProvider).pickAndParse();
 
-  Future<TierModeFile> parsePath(String path) =>
-      ref.read(tierModeFileServiceProvider).parsePath(path);
-
   void replaceFromFile(
     TierModeFile file, {
     Map<int, int> weightOverrides = const {},
     String source = 'file',
   }) {
-    final tiers = <int, List<Player>>{
-      for (var index = 1; index <= 5; index++)
-        index: [
-          for (final player in file.tierList.tiers[index] ?? const <Player>[])
-            player.copyWith(id: 'tier-player-${_nextPlayerId++}'),
-        ],
-    };
+    final reservedIds = {for (final id in file.document.items.keys) id};
+    final usedIds = <String>{};
+    final tiers = <int, List<Player>>{};
+    for (var index = 1; index <= 5; index++) {
+      final players = <Player>[];
+      for (final player in file.tierList.tiers[index] ?? const <Player>[]) {
+        var id = player.id;
+        if (id == null || id.isEmpty || usedIds.contains(id)) {
+          do {
+            id = 'tier-player-${_nextPlayerId++}';
+          } while (usedIds.contains(id) || reservedIds.contains(id));
+        }
+        usedIds.add(id);
+        players.add(player.copyWith(id: id));
+      }
+      tiers[index] = players;
+    }
     final definitions = file.document.tiers;
-    final hasNumeric = definitions.any(
-      (tier) => int.tryParse(tier.label) != null,
-    );
-    final hasNonNumeric = definitions.any(
-      (tier) => int.tryParse(tier.label) == null,
-    );
     final weights = <int, int>{
       for (var index = 1; index <= 5; index++) index: index,
     };
-    final participating = <int>{};
     for (var index = 0; index < definitions.length; index++) {
       final label = int.tryParse(definitions[index].label);
       final tier = label != null && label >= 1 && label <= 5
@@ -78,11 +78,6 @@ class TierModeSessionController extends Notifier<TierModeSessionState> {
       weights[tier] =
           weightOverrides[tier] ??
           (label != null && label >= 1 && label <= 5 ? label : index + 1);
-      if (!hasNumeric ||
-          !hasNonNumeric ||
-          (label != null && label >= 1 && label <= 5)) {
-        participating.add(tier);
-      }
     }
     ref
         .read(tierPresenceProvider.notifier)
@@ -96,12 +91,14 @@ class TierModeSessionController extends Notifier<TierModeSessionState> {
           entry.key: List.unmodifiable(entry.value),
       },
       weights: Map.unmodifiable(weights),
-      participatingTiers: Set.unmodifiable(participating),
       source: source,
     );
   }
 
-  void replaceFromDocument(TierListDocument document) {
+  void replaceFromDocument(
+    TierListDocument document, {
+    Map<int, int> weightOverrides = const {},
+  }) {
     final tiers = <int, List<Player>>{
       for (var index = 1; index <= 5; index++) index: <Player>[],
     };
@@ -125,58 +122,121 @@ class TierModeSessionController extends Notifier<TierModeSessionState> {
         tierList: TierList(tiers: tiers),
         fileName: document.title,
       ),
+      weightOverrides: weightOverrides,
       source: 'library',
     );
   }
 
   void markModified() {
     if (!state.isModified) {
-      state = TierModeSessionState(
-        document: state.document,
-        tiers: state.tiers,
-        weights: state.weights,
-        participatingTiers: state.participatingTiers,
-        source: state.source,
-        isModified: true,
-      );
+      state = _copy(isModified: true);
     }
   }
 
-  void setParticipatingTiers(Set<int> tiers) {
-    state = TierModeSessionState(
-      document: state.document,
-      tiers: state.tiers,
-      weights: state.weights,
-      participatingTiers: Set.unmodifiable(tiers),
-      source: state.source,
-      isModified: state.isModified,
-    );
-  }
-
   void updateTiers(Map<int, List<Player>> tiers) {
-    state = TierModeSessionState(
-      document: state.document,
+    state = _copy(
       tiers: {
         for (final entry in tiers.entries)
           entry.key: List.unmodifiable(entry.value),
       },
-      weights: state.weights,
-      participatingTiers: state.participatingTiers,
-      source: state.source,
       isModified: true,
     );
   }
 
   void updateWeight(int tier, int weight) {
-    state = TierModeSessionState(
-      document: state.document,
-      tiers: state.tiers,
+    state = _copy(
       weights: Map.unmodifiable({...state.weights, tier: weight}),
-      participatingTiers: state.participatingTiers,
-      source: state.source,
       isModified: true,
     );
   }
+
+  void markSaved(TierListDocument saved) {
+    state = TierModeSessionState(
+      document: saved,
+      tiers: state.tiers,
+      weights: state.weights,
+      source: 'library',
+    );
+  }
+
+  /// Собирает документ библиотеки из текущего состояния сессии: правки
+  /// состава тиров, переименования и добавления попадают в результат.
+  TierListDocument buildDocument() {
+    final base = state.document;
+    if (base == null) {
+      throw StateError('Tier mode session has no document.');
+    }
+    final definitions = <int, TierDefinition>{};
+    final skippedItemIds = <String>{};
+    for (var index = 0; index < base.tiers.length; index++) {
+      final definition = base.tiers[index];
+      final label = int.tryParse(definition.label);
+      final tier = label != null && label >= 1 && label <= 5
+          ? label
+          : index + 1;
+      if (tier > 5) {
+        skippedItemIds.addAll(definition.itemIds);
+        continue;
+      }
+      definitions.putIfAbsent(tier, () => definition);
+    }
+    final items = <String, TierItem>{};
+    final tiers = <TierDefinition>[];
+    final usedIds = <String>{};
+    for (var index = 1; index <= 5; index++) {
+      final players = state.tiers[index] ?? const <Player>[];
+      final ids = <String>[];
+      for (final player in players) {
+        final id = player.id!;
+        if (!usedIds.add(id)) continue;
+        ids.add(id);
+        final existing = base.items[id];
+        items[id] = existing != null
+            ? existing.copyWith(text: player.name)
+            : TierItem(id: id, text: player.name);
+      }
+      final definition =
+          definitions[index] ??
+          TierDefinition(
+            id: 'tier-$index',
+            label: '$index',
+            colorHex: TierListOperations.defaultTierColors[index - 1],
+            height: 64,
+            itemIds: const [],
+          );
+      tiers.add(definition.copyWith(itemIds: ids));
+    }
+    final pool = <String>[];
+    for (final id in base.pool) {
+      if (usedIds.contains(id) || !base.items.containsKey(id)) continue;
+      pool.add(id);
+      items[id] = base.items[id]!;
+    }
+    for (final id in skippedItemIds) {
+      final item = base.items[id];
+      if (item == null || usedIds.contains(id) || pool.contains(id)) continue;
+      pool.add(id);
+      items[id] = item;
+    }
+    return base.copyWith(
+      tiers: tiers,
+      items: items,
+      pool: pool,
+      updatedAt: DateTime.now(),
+    );
+  }
+
+  TierModeSessionState _copy({
+    Map<int, List<Player>>? tiers,
+    Map<int, int>? weights,
+    bool? isModified,
+  }) => TierModeSessionState(
+    document: state.document,
+    tiers: tiers ?? state.tiers,
+    weights: weights ?? state.weights,
+    source: state.source,
+    isModified: isModified ?? state.isModified,
+  );
 
   int _nextPlayerId = 0;
 }

@@ -22,7 +22,6 @@ class TierModeFile {
 
 abstract interface class TierModeFileService {
   Future<TierModeFile?> pickAndParse();
-  Future<TierModeFile> parsePath(String path);
 }
 
 final class PlatformTierModeFileService implements TierModeFileService {
@@ -36,8 +35,8 @@ final class PlatformTierModeFileService implements TierModeFileService {
       type: FileType.any,
       withData: true,
     );
-    final file = result?.files.single;
-    if (file == null) return null;
+    if (result == null || result.files.isEmpty) return null;
+    final file = result.files.single;
     if (!file.name.toLowerCase().endsWith('.tiers')) {
       throw const FormatException(
         'The selected file must have a .tiers extension.',
@@ -48,16 +47,6 @@ final class PlatformTierModeFileService implements TierModeFileService {
       throw const FormatException('The selected file could not be read.');
     }
     return parseBytes(bytes, file.name, path: file.path);
-  }
-
-  @override
-  Future<TierModeFile> parsePath(String path) async {
-    if (!path.toLowerCase().endsWith('.tiers')) {
-      throw const FormatException(
-        'The selected file must have a .tiers extension.',
-      );
-    }
-    return parseBytes(await File(path).readAsBytes(), path, path: path);
   }
 
   TierModeFile parseBytes(List<int> bytes, String fileName, {String? path}) {

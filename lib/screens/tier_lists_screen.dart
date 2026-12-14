@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/utils/color_utils.dart';
 import '../l10n/app_localizations.dart';
 import '../models/tier_list_document.dart';
 import '../services/tier_list_operations.dart';
@@ -381,7 +382,9 @@ class _TierListsBody extends StatelessWidget {
         for (final document in lists)
           Dismissible(
             key: ValueKey(document.id),
-            direction: DismissDirection.endToStart,
+            direction: selecting
+                ? DismissDirection.none
+                : DismissDirection.endToStart,
             confirmDismiss: (_) => onSwipeDelete(document),
             background: Container(
               alignment: Alignment.centerRight,
@@ -499,7 +502,9 @@ class _TierListCard extends StatelessWidget {
                     children: [
                       for (final tier in document.tiers)
                         Expanded(
-                          child: ColoredBox(color: _parseColor(tier.colorHex)),
+                          child: ColoredBox(
+                            color: parseHexColor(tier.colorHex),
+                          ),
                         ),
                       if (document.tiers.isEmpty)
                         Expanded(
@@ -524,12 +529,6 @@ class _TierListCard extends StatelessWidget {
     _TierListAction value,
     String title,
   ) => PopupMenuItem(value: value, child: Text(title));
-
-  Color _parseColor(String hex) {
-    final normalized = hex.replaceFirst('#', '');
-    final value = int.tryParse(normalized, radix: 16) ?? 0x808080;
-    return Color(0xFF000000 | value);
-  }
 }
 
 enum _TierListAction { open, rename, duplicate, export, delete }

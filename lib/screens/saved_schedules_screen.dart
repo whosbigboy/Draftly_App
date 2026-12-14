@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../l10n/app_localizations.dart';
 import '../../models/saved_schedule.dart';
 import '../../models/team_color.dart';
 import '../../services/saved_schedule_repository.dart';
 import '../../state/saved_schedules_provider.dart';
 import '../../widgets/save_schedule_dialog.dart';
+import '../l10n/app_localizations.dart';
+import '../widgets/team_color_fill.dart';
 import 'schedule_screen.dart';
 
 class SavedSchedulesScreen extends ConsumerStatefulWidget {
@@ -169,8 +170,11 @@ class _SavedSchedulesScreenState extends ConsumerState<SavedSchedulesScreen> {
     return Dismissible(
       key: ValueKey(schedule.id),
       direction: DismissDirection.endToStart,
-      confirmDismiss: (_) => _confirmDelete(schedule),
-      onDismissed: (_) => _delete(schedule),
+      confirmDismiss: (_) async {
+        if (!await _confirmDelete(schedule)) return false;
+        await _delete(schedule);
+        return false;
+      },
       background: Container(
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -257,12 +261,8 @@ class _TeamColorDot extends StatelessWidget {
       height: 14,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: color.isMulticolor ? null : Color(color.argb),
-        gradient: color.isMulticolor
-            ? const LinearGradient(
-                colors: [Colors.red, Colors.yellow, Colors.green, Colors.blue],
-              )
-            : null,
+        color: teamColorFill(color),
+        gradient: teamColorGradient(color),
         border: Border.all(color: Theme.of(context).colorScheme.outline),
       ),
     );

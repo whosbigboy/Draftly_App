@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../models/team.dart';
 import '../models/team_color.dart';
+import 'team_color_fill.dart';
 
 class TeamColorMarker extends StatelessWidget {
   const TeamColorMarker({super.key, required this.team, this.onPressed});
@@ -21,19 +22,8 @@ class TeamColorMarker extends StatelessWidget {
           height: 24,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: color.isMulticolor ? null : Color(color.argb),
-            gradient: color.isMulticolor
-                ? const LinearGradient(
-                    colors: [
-                      Colors.red,
-                      Colors.orange,
-                      Colors.yellow,
-                      Colors.green,
-                      Colors.blue,
-                      Colors.purple,
-                    ],
-                  )
-                : null,
+            color: teamColorFill(color),
+            gradient: teamColorGradient(color),
             border: Border.all(
               color: color.isDark ? Colors.white70 : Colors.black54,
               width: 1,

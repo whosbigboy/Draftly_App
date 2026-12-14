@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../models/team.dart';
 import 'team_color_marker.dart';
 
@@ -25,6 +26,7 @@ class TeamRosterCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -48,7 +50,7 @@ class TeamRosterCard extends StatelessWidget {
                     key: ValueKey(
                       'rename_schedule_team_${team.id ?? team.number}',
                     ),
-                    tooltip: 'Переименовать',
+                    tooltip: l10n.rename,
                     onPressed: onRename,
                     icon: const Icon(Icons.edit),
                   ),

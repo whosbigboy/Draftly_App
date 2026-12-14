@@ -60,35 +60,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get loadTierListFile => 'Загрузить из файла (.tiers)';
 
   @override
-  String get tierListPickerEmpty =>
-      'Нет тир-листов. Создайте список в разделе «Тир-лист» или загрузите файл.';
-
-  @override
-  String get openTierListConstructor => 'Открыть конструктор тир-листов';
-
-  @override
-  String get splitSettingsTitle => 'Настройки деления';
-
-  @override
-  String get participatesInSplit => 'Участвует в делении';
-
-  @override
-  String get notParticipating => 'Не участвует';
-
-  @override
-  String get flipStrength => 'Перевернуть силу';
-
-  @override
-  String get unrankedParticipation => 'Без тира участвует';
-
-  @override
-  String get tierWeight => 'Вес';
-
-  @override
   String get teamCountLabel => 'Количество команд';
-
-  @override
-  String get invalidTeamCount => 'Введите число команд не менее 2.';
 
   @override
   String get balancePlayerCountLabel => 'Выровнять количество игроков';
@@ -98,23 +70,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get noActivePlayers =>
-      'Добавьте присутствующих игроков в участвующие тиры.';
-
-  @override
-  String notEnoughPlayersForTeams(int teams, int players) {
-    return 'Для $teams команд нужно не менее $players участвующих игроков.';
-  }
+      'Добавьте присутствующих игроков хотя бы в один тир.';
 
   @override
   String get invalidTierWeight =>
-      'Вес каждого участвующего тира должен быть неотрицательным числом.';
-
-  @override
-  String get tierSettingsLoadError =>
-      'Не удалось загрузить сохранённые настройки весов.';
-
-  @override
-  String get tierSettingsSaveError => 'Не удалось сохранить настройки деления.';
+      'Вес каждого тира должен быть неотрицательным числом.';
 
   @override
   String get saveToMyTierLists => 'Сохранить в мои тир-листы';
@@ -147,11 +107,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tierListSaved => 'Тир-лист сохранён';
-
-  @override
-  String defaultImportedTierListTitle(String date) {
-    return 'Тир-лист $date';
-  }
 
   @override
   String get tierListLibraryTitle => 'Тир-листы';
@@ -187,9 +142,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get tierListCreated => 'Тир-лист создан';
-
-  @override
   String get tierListSaveError => 'Не удалось сохранить тир-лист';
 
   @override
@@ -198,10 +150,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get tierListLimitReached =>
       'Можно сохранить не более 30 тир-листов. Удалите один, чтобы добавить новый.';
-
-  @override
-  String get tierListImportedItemsSkipped =>
-      'Некоторые элементы не в текстовом формате пропущены при импорте.';
 
   @override
   String get openTierList => 'Открыть';
@@ -226,9 +174,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tierListDeleted => 'Тир-лист удалён';
-
-  @override
-  String get tierListDeleteUndone => 'Тир-лист восстановлен';
 
   @override
   String get tierListTitle => 'Название тир-листа';
@@ -306,9 +251,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get gridColumns => 'Колонки в сетке';
 
   @override
-  String get exportOptions => 'Экспорт тир-листа';
-
-  @override
   String get shareFile => 'Поделиться…';
 
   @override
@@ -330,9 +272,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get invalidTierData => 'Проверьте название тира, текст или цвет.';
-
-  @override
-  String get tierListRenamed => 'Название тир-листа изменено';
 
   @override
   String get addPlayersToTiers => 'Добавьте игроков в соответствующие тиры.';
@@ -748,4 +687,128 @@ class AppLocalizationsRu extends AppLocalizations {
   String winner(String team) {
     return 'Победитель: $team';
   }
+
+  @override
+  String get teamWeightsTitle => 'Вес тиров';
+
+  @override
+  String get resetWeights => 'Сбросить веса';
+
+  @override
+  String get finishEditingTier => 'Завершить редактирование';
+
+  @override
+  String get removePlayerFromTier => 'Удалить игрока из тира';
+
+  @override
+  String get newPlayerNameHint => 'Имя нового игрока';
+
+  @override
+  String get addPlayer => 'Добавить игрока';
+
+  @override
+  String teamCountRangeError(int max) {
+    return 'Число команд должно быть от 2 до $max.';
+  }
+
+  @override
+  String get duplicatePlayerNamesError =>
+      'Имена игроков должны быть уникальными.';
+
+  @override
+  String get tierModeNoList => 'Выберите тир-лист или загрузите файл .tiers.';
+
+  @override
+  String get renameTeamTitle => 'Переименовать команду';
+
+  @override
+  String get reset => 'Сбросить';
+
+  @override
+  String get teamNameEmpty => 'Название не может быть пустым';
+
+  @override
+  String teamNameTooLong(int max) {
+    return 'Не более $max символов';
+  }
+
+  @override
+  String get teamNameDuplicate => 'Название уже используется';
+
+  @override
+  String get teamNameInvalidChar => 'Недопустимый символ';
+
+  @override
+  String get playersTitle => 'Игроки';
+
+  @override
+  String get playersListLabel => 'Список игроков';
+
+  @override
+  String get playersListHint =>
+      'Один игрок на строку\nМожно использовать запятые и точку с запятой';
+
+  @override
+  String get loadFromFile => 'Загрузить из файла';
+
+  @override
+  String get loading => 'Загрузка...';
+
+  @override
+  String get split => 'Разделить';
+
+  @override
+  String get fileReadError => 'Не удалось прочитать файл.';
+
+  @override
+  String get textFileLoadError =>
+      'Не удалось загрузить файл. Выберите текстовый файл UTF-8.';
+
+  @override
+  String get noPlayersError => 'Добавьте хотя бы одного игрока.';
+
+  @override
+  String duplicatePlayersError(String names) {
+    return 'Повторяются имена: $names';
+  }
+
+  @override
+  String get resultTitle => 'Результат';
+
+  @override
+  String get resultCopied => 'Результат скопирован';
+
+  @override
+  String get nameTeamsByColor => 'Называть команды по цвету';
+
+  @override
+  String get reshuffleTeams => 'Перемешать заново';
+
+  @override
+  String get createSchedule => 'Составить расписание';
+
+  @override
+  String get copyError => 'Не удалось скопировать';
+
+  @override
+  String get shareError => 'Не удалось поделиться';
+
+  @override
+  String get rename => 'Переименовать';
+
+  @override
+  String get chooseTeamColor => 'Выбрать цвет команды';
+
+  @override
+  String get redoAction => 'Повторить действие';
+
+  @override
+  String get tierListCopied => 'Тир-лист скопирован';
+
+  @override
+  String get leaveWithoutSaving => 'Закрыть без сохранения';
+
+  @override
+  String get leaveWithoutSavingMessage =>
+      'Изменения не сохранены. Закрыть редактор всё равно?';
 }

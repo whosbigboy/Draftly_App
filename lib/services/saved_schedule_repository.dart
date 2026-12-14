@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as developer;
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/constants/settings_keys.dart';
 import '../models/saved_schedule.dart';
 import 'schedule_name_validator.dart';
 
@@ -46,7 +48,7 @@ class SharedPreferencesSavedScheduleRepository
   }) : _preferencesLoader = preferencesLoader ?? SharedPreferences.getInstance,
        _clock = clock ?? DateTime.now;
 
-  static const storageKey = 'draftly_saved_schedules';
+  static const storageKey = savedSchedulesKey;
   static const currentSchemaVersion = 2;
   static const maxSchedules = 50;
 
@@ -56,6 +58,21 @@ class SharedPreferencesSavedScheduleRepository
   bool _hasNewerSchema = false;
   bool _hasNewerRootSchema = false;
   bool _documentUnreadable = false;
+  Future<void> _queue = Future<void>.value();
+  String? _cachedRaw;
+  _SavedSchedulesDocument? _cachedDocument;
+
+  Future<T> _enqueue<T>(Future<T> Function() action) {
+    final completer = Completer<T>();
+    _queue = _queue.then((_) async {
+      try {
+        completer.complete(await action());
+      } catch (error, stackTrace) {
+        completer.completeError(error, stackTrace);
+      }
+    });
+    return completer.future;
+  }
 
   @override
   bool get hasCorruptRecords => _hasCorruptRecords;
@@ -81,7 +98,10 @@ class SharedPreferencesSavedScheduleRepository
   }
 
   @override
-  Future<SavedSchedule> save(SavedSchedule schedule) async {
+  Future<SavedSchedule> save(SavedSchedule schedule) =>
+      _enqueue(() => _save(schedule));
+
+  Future<SavedSchedule> _save(SavedSchedule schedule) async {
     final document = await _readDocument();
     _ensureWritable();
 
@@ -127,12 +147,19 @@ class SharedPreferencesSavedScheduleRepository
     } else {
       document.rawEntries[sameIdEntry] = saved.toJson();
     }
-    await _writeDocument(document.rawEntries);
+    final schedules = [
+      for (final entry in document.schedules)
+        if (entry.id != saved.id) entry,
+      saved,
+    ];
+    await _writeDocument(document.rawEntries, schedules);
     return saved;
   }
 
   @override
-  Future<void> delete(String id) async {
+  Future<void> delete(String id) => _enqueue(() => _delete(id));
+
+  Future<void> _delete(String id) async {
     final document = await _readDocument();
     _ensureWritable();
     final index = document.rawEntries.indexWhere(
@@ -142,17 +169,21 @@ class SharedPreferencesSavedScheduleRepository
       throw const SavedScheduleStorageException('Saved schedule not found.');
     }
     document.rawEntries.removeAt(index);
-    await _writeDocument(document.rawEntries);
+    final schedules = [
+      for (final schedule in document.schedules)
+        if (schedule.id != id) schedule,
+    ];
+    await _writeDocument(document.rawEntries, schedules);
   }
 
   @override
-  Future<SavedSchedule> rename(String id, String name) async {
+  Future<SavedSchedule> rename(String id, String name) => _enqueue(() async {
     final schedule = await get(id);
     if (schedule == null) {
       throw const SavedScheduleStorageException('Saved schedule not found.');
     }
-    return save(schedule.copyWith(name: name));
-  }
+    return _save(schedule.copyWith(name: name));
+  });
 
   Future<_SavedSchedulesDocument> _readDocument() async {
     _hasCorruptRecords = false;
@@ -172,7 +203,22 @@ class SharedPreferencesSavedScheduleRepository
       _documentUnreadable = true;
       return _SavedSchedulesDocument.empty();
     }
-    if (rawValue == null) return _SavedSchedulesDocument.empty();
+    if (rawValue == null) {
+      _cachedRaw = null;
+      _cachedDocument = null;
+      return _SavedSchedulesDocument.empty();
+    }
+    final cached = _cachedDocument;
+    if (cached != null && _cachedRaw == rawValue) {
+      _hasCorruptRecords = cached.hasCorruptRecords;
+      _hasNewerSchema = cached.hasNewerSchema;
+      _hasNewerRootSchema = cached.newerRootSchema;
+      _documentUnreadable = cached.documentUnreadable;
+      return _SavedSchedulesDocument(
+        rawEntries: List<dynamic>.of(cached.rawEntries),
+        schedules: List<SavedSchedule>.of(cached.schedules),
+      );
+    }
 
     dynamic decoded;
     try {
@@ -252,9 +298,23 @@ class SharedPreferencesSavedScheduleRepository
         );
       }
     }
-    return _SavedSchedulesDocument(
+    final document = _SavedSchedulesDocument(
       rawEntries: rawEntries,
       schedules: schedules,
+      hasCorruptRecords: _hasCorruptRecords,
+      hasNewerSchema: _hasNewerSchema,
+      newerRootSchema: _hasNewerRootSchema,
+      documentUnreadable: _documentUnreadable,
+    );
+    _cachedRaw = rawValue;
+    _cachedDocument = document;
+    return _SavedSchedulesDocument(
+      rawEntries: List<dynamic>.of(document.rawEntries),
+      schedules: List<SavedSchedule>.of(document.schedules),
+      hasCorruptRecords: document.hasCorruptRecords,
+      hasNewerSchema: document.hasNewerSchema,
+      newerRootSchema: document.newerRootSchema,
+      documentUnreadable: document.documentUnreadable,
     );
   }
 
@@ -281,7 +341,10 @@ class SharedPreferencesSavedScheduleRepository
     }
   }
 
-  Future<void> _writeDocument(List<dynamic> entries) async {
+  Future<void> _writeDocument(
+    List<dynamic> entries,
+    List<SavedSchedule> schedules,
+  ) async {
     final preferences = await _loadPreferences();
     final encoded = jsonEncode({
       'schemaVersion': currentSchemaVersion,
@@ -294,6 +357,11 @@ class SharedPreferencesSavedScheduleRepository
           'Unable to write saved schedules.',
         );
       }
+      _cachedRaw = encoded;
+      _cachedDocument = _SavedSchedulesDocument(
+        rawEntries: List<dynamic>.of(entries),
+        schedules: List<SavedSchedule>.of(schedules),
+      );
     } on SavedScheduleStorageException {
       rethrow;
     } catch (error) {
@@ -305,13 +373,24 @@ class SharedPreferencesSavedScheduleRepository
 }
 
 class _SavedSchedulesDocument {
-  _SavedSchedulesDocument({required this.rawEntries, required this.schedules});
+  _SavedSchedulesDocument({
+    required this.rawEntries,
+    required this.schedules,
+    this.hasCorruptRecords = false,
+    this.hasNewerSchema = false,
+    this.newerRootSchema = false,
+    this.documentUnreadable = false,
+  });
 
   factory _SavedSchedulesDocument.empty() =>
       _SavedSchedulesDocument(rawEntries: [], schedules: []);
 
   final List<dynamic> rawEntries;
   final List<SavedSchedule> schedules;
+  final bool hasCorruptRecords;
+  final bool hasNewerSchema;
+  final bool newerRootSchema;
+  final bool documentUnreadable;
 }
 
 extension<T> on Iterable<T> {

@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/constants/settings_keys.dart';
 import '../l10n/app_localizations.dart';
 import '../models/match.dart';
 import '../models/saved_schedule.dart';
@@ -25,6 +26,7 @@ import '../widgets/goal_editor_sheet.dart';
 import '../widgets/player_statistics_tables.dart';
 import '../widgets/save_schedule_dialog.dart';
 import '../widgets/schedule_match_card.dart';
+import '../widgets/schedule_settings_dialog.dart';
 import '../widgets/team_color_picker.dart';
 import '../widgets/team_rename_dialog.dart';
 import '../widgets/team_roster_card.dart';
@@ -53,9 +55,10 @@ class ScheduleScreen extends ConsumerStatefulWidget {
 }
 
 class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late List<Team> _teams;
   late Schedule _schedule;
+  late ScheduleSettings _settings;
   late TabController _tabController;
   String? _savedScheduleId;
   String? _savedScheduleName;
@@ -69,17 +72,19 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     final savedSchedule = widget.savedSchedule;
     _teams = List<Team>.of(savedSchedule?.teams ?? widget.teams);
     _savedScheduleId = savedSchedule?.id;
     _savedScheduleName = savedSchedule?.name;
     _createdAt = savedSchedule?.createdAt;
+    _settings = savedSchedule?.settings ?? widget.initialSettings;
     _tabController = TabController(length: 3, vsync: this);
     _schedule =
         savedSchedule?.toSchedule() ??
         ScheduleGenerator().generate(
           _teams.map((team) => team.id ?? team.number).toList(),
-          widget.initialSettings,
+          _settings,
         );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -99,9 +104,19 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _saveDebounce?.cancel();
     _tabController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      unawaited(_flushAutoSave());
+    }
   }
 
   void _generate({bool clearScores = false}) {
@@ -113,47 +128,66 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
     setState(() {
       _schedule = ScheduleGenerator().generate(
         _teams.map((team) => team.id ?? team.number).toList(),
-        widget.initialSettings,
+        _settings,
       );
     });
     if (clearScores) _initializingScores = false;
     if (_savedScheduleId != null) _queueAutoSave();
   }
 
-  Future<void> _shuffle() async {
+  Future<bool> _confirmReplaceResults() async {
     final scores = ref.read(matchScoresProvider);
     final hasResults = scores.values.any(
       (match) => match.isPlayed || match.goals.isNotEmpty,
     );
-    if (_savedScheduleId != null || hasResults) {
-      final l10n = AppLocalizations.of(context);
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(
-            _savedScheduleId != null
-                ? l10n.replaceSavedScheduleTitle
-                : l10n.resetResultsTitle,
-          ),
-          content: Text(
-            _savedScheduleId != null
-                ? l10n.replaceSavedScheduleMessage
-                : l10n.resetResultsMessage,
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(l10n.mixSchedule),
-            ),
-          ],
+    if (_savedScheduleId == null && !hasResults) return true;
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          _savedScheduleId != null
+              ? l10n.replaceSavedScheduleTitle
+              : l10n.resetResultsTitle,
         ),
-      );
-      if (confirmed != true) return;
+        content: Text(
+          _savedScheduleId != null
+              ? l10n.replaceSavedScheduleMessage
+              : l10n.resetResultsMessage,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.mixSchedule),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true;
+  }
+
+  Future<void> _shuffle() async {
+    if (!await _confirmReplaceResults() || !mounted) return;
+    _generate(clearScores: true);
+  }
+
+  Future<void> _editSettings() async {
+    final settings = await ScheduleSettingsDialog.show(
+      context: context,
+      teamCount: _teams.length,
+      initialSettings: _settings,
+    );
+    if (settings == null || !mounted) return;
+    if (settings.rounds == _settings.rounds &&
+        settings.fieldCount == _settings.fieldCount) {
+      return;
     }
+    if (!await _confirmReplaceResults() || !mounted) return;
+    _settings = settings;
     _generate(clearScores: true);
   }
 
@@ -177,7 +211,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
   Team _team(int id) {
     return _teams.firstWhere(
       (team) => (team.id ?? team.number) == id,
-      orElse: () => _teams.first,
+      orElse: () => Team(number: id, players: const []),
     );
   }
 
@@ -197,7 +231,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
       name: name,
       createdAt: createdAt,
       updatedAt: DateTime.now(),
-      settings: widget.savedSchedule?.settings ?? widget.initialSettings,
+      settings: _settings,
       teams: List.unmodifiable(_teams),
       matches: SavedSchedule.matchesFromSchedule(_schedule, {
         for (final match in matches) match.id: match,
@@ -363,12 +397,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
       return;
     }
     final removed = notifier.removeLastGoal(match, teamId);
-    if (removed == null ||
-        (!removed.isOwnGoal &&
-            removed.scorerPlayerId == null &&
-            removed.assistPlayerId == null)) {
-      return;
-    }
+    if (removed == null) return;
     final l10n = AppLocalizations.of(context);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -473,8 +502,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
           final preferences = await SharedPreferences.getInstance();
           if (!mounted) return;
           final locale = Localizations.localeOf(context).languageCode;
-          final nameByColor =
-              preferences.getBool('name_teams_by_color') ?? false;
+          final nameByColor = preferences.getBool(nameTeamsByColorKey) ?? false;
           setState(() {
             _teams = [
               for (final item in _teams)
@@ -524,7 +552,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
     final defaultName = defaultTeamName(
       number: team.number,
       color: team.color,
-      nameByColor: preferences.getBool('name_teams_by_color') ?? false,
+      nameByColor: preferences.getBool(nameTeamsByColorKey) ?? false,
       languageCode: languageCode,
     );
     final name = await TeamRenameDialog.show(
@@ -548,12 +576,29 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
     _queueAutoSave();
   }
 
-  void _copy() {
-    Clipboard.setData(ClipboardData(text: _matchText()));
+  Future<void> _copy() async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      await Clipboard.setData(ClipboardData(text: _matchText()));
+    } on Object {
+      _showMessage(l10n.copyError);
+    }
   }
 
   Future<void> _share() async {
-    await SharePlus.instance.share(ShareParams(text: _matchText()));
+    final l10n = AppLocalizations.of(context);
+    try {
+      await SharePlus.instance.share(ShareParams(text: _matchText()));
+    } on Object {
+      _showMessage(l10n.shareError);
+    }
+  }
+
+  void _showMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<GoalEditorResult?> _showGoalEditor(
@@ -718,7 +763,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
         for (final team in _teams)
           TeamRosterCard(
             team: team,
-            teamName: team.name ?? '${l10n.team} ${team.number}',
+            teamName: team.name ?? l10n.teamNumber(team.number),
             showTiers: showTiers,
             playersCountLabel: l10n.playersCount(team.playerCount),
             tierLabel: l10n.playerTier,
@@ -740,52 +785,52 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) unawaited(_handleExit());
       },
-      child: DefaultTabController(
-        length: 3,
-        child: Scaffold(
-          appBar: AppBar(
-            title: Text(_savedScheduleName ?? l10n.schedule),
-            bottom: TabBar(
-              controller: _tabController,
-              tabs: [
-                Tab(text: l10n.games),
-                Tab(text: l10n.standings),
-                Tab(text: l10n.rosters),
-              ],
-            ),
-            actions: [
-              IconButton(
-                tooltip: l10n.copy,
-                onPressed: _copy,
-                icon: const Icon(Icons.copy),
-              ),
-              IconButton(
-                tooltip: l10n.share,
-                onPressed: _share,
-                icon: const Icon(Icons.share),
-              ),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(_savedScheduleName ?? l10n.schedule),
+          bottom: TabBar(
+            controller: _tabController,
+            tabs: [
+              Tab(text: l10n.games),
+              Tab(text: l10n.standings),
+              Tab(text: l10n.rosters),
             ],
           ),
-          body: TabBarView(
-            controller: _tabController,
-            children: [_gamesTab(l10n), _standingsTab(l10n), _rostersTab(l10n)],
-          ),
-          bottomNavigationBar: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: FilledButton.icon(
-                onPressed: _savedScheduleId == null
-                    ? () => unawaited(_submitSchedule())
-                    : null,
-                icon: Icon(
-                  _savedScheduleId == null
-                      ? Icons.check_circle_outline
-                      : Icons.check_circle,
-                ),
-                label: Text(
-                  _savedScheduleId == null ? l10n.submit : l10n.saved,
-                ),
+          actions: [
+            IconButton(
+              tooltip: l10n.scheduleSettings,
+              onPressed: () => unawaited(_editSettings()),
+              icon: const Icon(Icons.tune),
+            ),
+            IconButton(
+              tooltip: l10n.copy,
+              onPressed: () => unawaited(_copy()),
+              icon: const Icon(Icons.copy),
+            ),
+            IconButton(
+              tooltip: l10n.share,
+              onPressed: () => unawaited(_share()),
+              icon: const Icon(Icons.share),
+            ),
+          ],
+        ),
+        body: TabBarView(
+          controller: _tabController,
+          children: [_gamesTab(l10n), _standingsTab(l10n), _rostersTab(l10n)],
+        ),
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: FilledButton.icon(
+              onPressed: _savedScheduleId == null
+                  ? () => unawaited(_submitSchedule())
+                  : null,
+              icon: Icon(
+                _savedScheduleId == null
+                    ? Icons.check_circle_outline
+                    : Icons.check_circle,
               ),
+              label: Text(_savedScheduleId == null ? l10n.submit : l10n.saved),
             ),
           ),
         ),

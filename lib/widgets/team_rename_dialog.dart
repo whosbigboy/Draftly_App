@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../models/team.dart';
 import '../services/team_name_validator.dart';
 
@@ -49,6 +50,7 @@ class _TeamRenameDialogState extends State<TeamRenameDialog> {
           : widget.defaultName,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       _controller.selection = TextSelection(
         baseOffset: 0,
         extentOffset: _controller.text.length,
@@ -75,17 +77,25 @@ class _TeamRenameDialogState extends State<TeamRenameDialog> {
     Navigator.pop(context, result.normalized);
   }
 
+  String? _errorText(AppLocalizations l10n) => switch (_error) {
+    'empty' => l10n.teamNameEmpty,
+    'tooLong' => l10n.teamNameTooLong(TeamNameValidator.maxLength),
+    'duplicate' => l10n.teamNameDuplicate,
+    'invalidCharacter' => l10n.teamNameInvalidChar,
+    _ => null,
+  };
+
   @override
   Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context).languageCode;
+    final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      title: Text(locale == 'ru' ? 'Переименовать команду' : 'Rename team'),
+      title: Text(l10n.renameTeamTitle),
       content: TextField(
         controller: _controller,
         autofocus: true,
         onChanged: (_) => setState(() => _error = null),
         decoration: InputDecoration(
-          errorText: _error,
+          errorText: _errorText(l10n),
           suffixText:
               '${_validator.normalize(_controller.text).runes.length}/${TeamNameValidator.maxLength}',
         ),
@@ -93,16 +103,13 @@ class _TeamRenameDialogState extends State<TeamRenameDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(locale == 'ru' ? 'Отмена' : 'Cancel'),
+          child: Text(l10n.cancel),
         ),
         TextButton(
           onPressed: () => Navigator.pop(context, widget.defaultName),
-          child: Text(locale == 'ru' ? 'Сбросить' : 'Reset'),
+          child: Text(l10n.reset),
         ),
-        FilledButton(
-          onPressed: _save,
-          child: Text(locale == 'ru' ? 'Сохранить' : 'Save'),
-        ),
+        FilledButton(onPressed: _save, child: Text(l10n.save)),
       ],
     );
   }

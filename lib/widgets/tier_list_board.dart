@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/utils/color_utils.dart';
 import '../l10n/app_localizations.dart';
 import '../models/tier_list_document.dart';
 import 'auto_fit_text.dart';
@@ -36,8 +37,13 @@ class TierListBoard extends StatelessWidget {
     final columns = (document.view['columns'] as num?)?.toInt() ?? 5;
     final tileGap = _readGap(document.view['tileGap']);
     final tierGap = _readGap(document.view['tierGap']);
+    const defaultBackground = Color(0xFF131518);
+    final rawBackground = document.view['bg'];
+    final background = rawBackground is String
+        ? parseHexColor(rawBackground, fallback: defaultBackground)
+        : defaultBackground;
     return Container(
-      color: const Color(0xFF131518),
+      color: background,
       child: SingleChildScrollView(
         key: scrollAreaKey,
         controller: controller,
@@ -116,7 +122,7 @@ class _TierRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final background = _parseColor(tier.colorHex);
+    final background = parseHexColor(tier.colorHex);
     final height = tier.height.clamp(48, 160).toDouble();
     return Padding(
       padding: EdgeInsets.only(bottom: tierGap),
@@ -145,7 +151,7 @@ class _TierRow extends StatelessWidget {
                         child: AutoFitText(
                           text: tier.label,
                           style: TextStyle(
-                            color: _contrastColor(background),
+                            color: contrastColor(background),
                             fontWeight: FontWeight.bold,
                           ),
                           baseFontSize: 24,
@@ -470,11 +476,3 @@ class _DraggableItemCell extends StatelessWidget {
     );
   }
 }
-
-Color _parseColor(String hex) {
-  final value = int.tryParse(hex.replaceFirst('#', ''), radix: 16) ?? 0x808080;
-  return Color(0xFF000000 | value);
-}
-
-Color _contrastColor(Color color) =>
-    color.computeLuminance() > 0.45 ? Colors.black : Colors.white;

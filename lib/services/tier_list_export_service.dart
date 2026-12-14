@@ -38,7 +38,24 @@ class PlatformTierListExportService implements TierListExportService {
   }
 
   String _fileName(String title) {
-    final name = title.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_').trim();
-    return '${name.isEmpty ? 'tier-list' : name}.tiers';
+    final buffer = StringBuffer();
+    for (final rune in title.runes) {
+      final isForbidden =
+          rune < 0x20 || rune == 0x5C || '<>:"/|?*'.codeUnits.contains(rune);
+      buffer.write(isForbidden ? '_' : String.fromCharCode(rune));
+    }
+    var name = buffer
+        .toString()
+        .replaceAll('..', '_')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    while (name.isNotEmpty && ' ._'.contains(name[0])) {
+      name = name.substring(1);
+    }
+    if (name.isEmpty) return 'tier-list.tiers';
+    if (name.runes.length > 40) {
+      name = String.fromCharCodes(name.runes.take(40)).trim();
+    }
+    return '$name.tiers';
   }
 }
