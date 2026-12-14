@@ -9,6 +9,7 @@ import '../state/app_version_provider.dart';
 import '../state/saved_schedules_provider.dart';
 import 'saved_schedules_screen.dart';
 import 'text_mode_screen.dart';
+import 'tier_lists_screen.dart';
 import 'tier_mode_screen.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -85,24 +86,22 @@ class HomeScreen extends ConsumerWidget {
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final cards = [
-            _ModeCard(
-              icon: Icons.edit_note,
-              title: l10n.enterPlayers,
-              description: l10n.enterPlayersDescription,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const TextModeScreen()),
-              ),
+          final inputPlayersCard = _ModeCard(
+            icon: Icons.edit_note,
+            title: l10n.enterPlayers,
+            description: l10n.enterPlayersDescription,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const TextModeScreen()),
             ),
-            _ModeCard(
-              icon: Icons.leaderboard,
-              title: l10n.tierList,
-              description: l10n.tierListDescription,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const TierModeScreen()),
-              ),
+          );
+          final teamsFromTiersCard = _ModeCard(
+            icon: Icons.groups,
+            title: l10n.teamsFromTierList,
+            description: l10n.teamsFromTierListDescription,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const TierModeScreen()),
             ),
-          ];
+          );
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
@@ -133,16 +132,30 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 20),
+              _SectionHeading(title: l10n.constructor),
+              _ModeCard(
+                icon: Icons.leaderboard,
+                title: l10n.tierListConstructorTitle,
+                description: l10n.tierListDescription,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const TierListsScreen(),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 4),
+              _SectionHeading(title: l10n.modes),
               if (constraints.maxWidth >= 600)
                 GridView.count(
                   crossAxisCount: 2,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   crossAxisSpacing: 14,
-                  children: cards,
+                  children: [inputPlayersCard, teamsFromTiersCard],
                 )
               else
-                ...cards,
+                inputPlayersCard,
+              if (constraints.maxWidth < 600) teamsFromTiersCard,
               const SizedBox(height: 12),
               ref
                   .watch(appVersionProvider)
@@ -199,6 +212,18 @@ class HomeScreen extends ConsumerWidget {
     AppThemePreference.light => Icons.light_mode,
     AppThemePreference.dark => Icons.dark_mode,
   };
+}
+
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+  );
 }
 
 class _MenuOption extends StatelessWidget {

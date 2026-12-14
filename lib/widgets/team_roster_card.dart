@@ -11,6 +11,7 @@ class TeamRosterCard extends StatelessWidget {
     required this.showTiers,
     required this.playersCountLabel,
     required this.tierLabel,
+    this.onRename,
   });
 
   final Team team;
@@ -18,6 +19,7 @@ class TeamRosterCard extends StatelessWidget {
   final bool showTiers;
   final String playersCountLabel;
   final String Function(int tier) tierLabel;
+  final VoidCallback? onRename;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +64,15 @@ class TeamRosterCard extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
+                if (onRename != null)
+                  IconButton(
+                    key: ValueKey(
+                      'rename_schedule_team_${team.id ?? team.number}',
+                    ),
+                    tooltip: 'Переименовать',
+                    onPressed: onRename,
+                    icon: const Icon(Icons.edit),
+                  ),
               ],
             ),
             const SizedBox(height: 4),

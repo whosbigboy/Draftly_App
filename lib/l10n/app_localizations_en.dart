@@ -31,6 +31,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose a mode, add players, and get randomized teams.';
 
   @override
+  String get constructor => 'Constructor';
+
+  @override
+  String get modes => 'Team modes';
+
+  @override
   String get enterPlayers => 'Enter players';
 
   @override
@@ -38,10 +44,364 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter names manually or import a .txt list.';
 
   @override
-  String get tierList => 'Tier list';
+  String get tierListConstructorTitle => 'Tier list';
 
   @override
-  String get tierListDescription => 'Balance teams using player skill ratings.';
+  String get tierListDescription => 'Create and store player tier lists.';
+
+  @override
+  String get teamsFromTierList => 'Teams from tier list';
+
+  @override
+  String get teamsFromTierListDescription =>
+      'Split players using a saved or imported tier list.';
+
+  @override
+  String get loadTierListFile => 'Load from file (.tiers)';
+
+  @override
+  String get tierListPickerEmpty =>
+      'No tier lists. Create one in “Tier list” or load a file.';
+
+  @override
+  String get openTierListConstructor => 'Open tier-list constructor';
+
+  @override
+  String get splitSettingsTitle => 'Split settings';
+
+  @override
+  String get participatesInSplit => 'Participates in split';
+
+  @override
+  String get notParticipating => 'Not participating';
+
+  @override
+  String get flipStrength => 'Flip strength';
+
+  @override
+  String get unrankedParticipation => 'Unranked players participate';
+
+  @override
+  String get tierWeight => 'Weight';
+
+  @override
+  String get teamCountLabel => 'Number of teams';
+
+  @override
+  String get invalidTeamCount => 'Enter a team count of at least 2.';
+
+  @override
+  String get balancePlayerCountLabel => 'Balance player count';
+
+  @override
+  String get splitByStrength => 'Split by strength';
+
+  @override
+  String get noActivePlayers => 'Add present players to participating tiers.';
+
+  @override
+  String notEnoughPlayersForTeams(int teams, int players) {
+    return '$players participating players are required for $teams teams.';
+  }
+
+  @override
+  String get invalidTierWeight =>
+      'Each participating tier must have a non-negative numeric weight.';
+
+  @override
+  String get tierSettingsLoadError => 'Could not load saved tier weights.';
+
+  @override
+  String get tierSettingsSaveError => 'Could not save split settings.';
+
+  @override
+  String get saveToMyTierLists => 'Save to my tier lists';
+
+  @override
+  String get tierListSaved => 'Tier list saved';
+
+  @override
+  String defaultImportedTierListTitle(String date) {
+    return 'Tier list $date';
+  }
+
+  @override
+  String get tierListLibraryTitle => 'Tier lists';
+
+  @override
+  String get tierListLibraryEmptyTitle => 'No tier lists yet';
+
+  @override
+  String get tierListLibraryEmptyHint =>
+      'Create a tier list or import a .tiers file.';
+
+  @override
+  String get createTierList => 'Create tier list';
+
+  @override
+  String get importTierList => 'Import .tiers';
+
+  @override
+  String get tierListName => 'Tier-list name';
+
+  @override
+  String get tierListTemplate => 'Template';
+
+  @override
+  String get fiveTierTemplate => '1–5 for team splitting';
+
+  @override
+  String get emptyTierTemplate => 'Empty';
+
+  @override
+  String tierListStats(int items, int tiers) {
+    return '$items players · $tiers tiers';
+  }
+
+  @override
+  String get tierListCreated => 'Tier list created';
+
+  @override
+  String get tierListSaveError => 'Could not save tier list';
+
+  @override
+  String get tierListImportError => 'Could not read this .tiers file';
+
+  @override
+  String get tierListLimitReached =>
+      'You can save up to 30 tier lists. Delete one to add another.';
+
+  @override
+  String get tierListImportedItemsSkipped =>
+      'Some non-text entries were skipped during import.';
+
+  @override
+  String get openTierList => 'Open';
+
+  @override
+  String get duplicateTierList => 'Duplicate';
+
+  @override
+  String get exportTierList => 'Export';
+
+  @override
+  String get renameTierList => 'Rename tier list';
+
+  @override
+  String get deleteTierList => 'Delete tier list';
+
+  @override
+  String get confirmDeleteTierListTitle => 'Delete tier list?';
+
+  @override
+  String get confirmDeleteTierListMessage => 'This action cannot be undone.';
+
+  @override
+  String get tierListDeleted => 'Tier list deleted';
+
+  @override
+  String get tierListDeleteUndone => 'Tier list restored';
+
+  @override
+  String get tierListTitle => 'Tier-list title';
+
+  @override
+  String get addTier => 'Add tier';
+
+  @override
+  String get tierName => 'Tier name';
+
+  @override
+  String get tierColor => 'Tier color';
+
+  @override
+  String get editTier => 'Edit tier';
+
+  @override
+  String get insertTierAbove => 'Insert tier above';
+
+  @override
+  String get insertTierBelow => 'Insert tier below';
+
+  @override
+  String get moveTierUp => 'Move up';
+
+  @override
+  String get moveTierDown => 'Move down';
+
+  @override
+  String get clearTier => 'Clear tier';
+
+  @override
+  String get deleteTier => 'Delete tier';
+
+  @override
+  String get confirmDeleteTierTitle => 'Delete tier?';
+
+  @override
+  String get confirmDeleteTierMessage => 'Its players will move to Unranked.';
+
+  @override
+  String get unranked => 'Unranked';
+
+  @override
+  String get addItems => 'Add to list';
+
+  @override
+  String get addItemsTitle => 'Add players';
+
+  @override
+  String get addItemsHint => 'Enter one player per line (1–30 characters).';
+
+  @override
+  String get duplicateItemsAllowed => 'Duplicate names are allowed.';
+
+  @override
+  String get editItem => 'Edit text';
+
+  @override
+  String get moveItemToTier => 'Move to tier…';
+
+  @override
+  String get deleteItem => 'Delete player';
+
+  @override
+  String get confirmDeleteItemTitle => 'Delete player?';
+
+  @override
+  String tierListPlacedCount(int placed, int total) {
+    return 'Placed $placed of $total';
+  }
+
+  @override
+  String get gridColumns => 'Grid columns';
+
+  @override
+  String get exportOptions => 'Export tier list';
+
+  @override
+  String get shareFile => 'Share…';
+
+  @override
+  String get saveFile => 'Save to file…';
+
+  @override
+  String get savedIndicator => 'Saved';
+
+  @override
+  String get savingIndicator => 'Saving…';
+
+  @override
+  String get tierLimitReached => 'A tier list can contain up to 12 tiers.';
+
+  @override
+  String get itemLimitReached => 'A tier list can contain up to 200 players.';
+
+  @override
+  String get invalidTierData => 'Check the tier name, text, or color value.';
+
+  @override
+  String get tierListRenamed => 'Tier list renamed';
+
+  @override
+  String get addPlayersToTiers => 'Add players to the appropriate tiers.';
+
+  @override
+  String presentPlayers(int present, int total) {
+    return 'Present: $present of $total';
+  }
+
+  @override
+  String get renamePlayer => 'Rename player';
+
+  @override
+  String get playerName => 'Player name';
+
+  @override
+  String get playerNameRequired => 'Enter a player name';
+
+  @override
+  String get playerNameTooLong => 'Use 30 characters or fewer';
+
+  @override
+  String get playerNameDuplicate => 'A player with this name already exists';
+
+  @override
+  String get playerNameChanged => 'Name changed';
+
+  @override
+  String get movePlayerToTeam => 'Move to team…';
+
+  @override
+  String get chooseTeam => 'Choose a team';
+
+  @override
+  String get manualRosterChanged => 'Roster changed manually';
+
+  @override
+  String get resetToOriginal => 'Reset to original';
+
+  @override
+  String get resetTeamsTitle => 'Reset team rosters?';
+
+  @override
+  String get resetTeamsMessage => 'All manual player moves will be undone.';
+
+  @override
+  String get emptyTeamMoveDenied => 'Each team must keep at least one player';
+
+  @override
+  String playerMovedToTeam(String player, String team) {
+    return '$player moved to $team';
+  }
+
+  @override
+  String get teamsReset => 'Team rosters restored';
+
+  @override
+  String get reshuffleManualChangesTitle => 'Shuffle teams again?';
+
+  @override
+  String get reshuffleManualChangesMessage =>
+      'Manual roster changes will be lost.';
+
+  @override
+  String get draftScheduleResetTitle => 'Reset the current schedule?';
+
+  @override
+  String get draftScheduleResetMessage =>
+      'The current schedule will be reset. Create it again after moving players.';
+
+  @override
+  String playerCountLabel(int count) {
+    return 'Players: $count';
+  }
+
+  @override
+  String teamStrengthLabel(int strength) {
+    return 'Strength total: $strength';
+  }
+
+  @override
+  String playerCountDifference(int difference) {
+    return 'Player count difference: $difference';
+  }
+
+  @override
+  String strengthDifference(int difference) {
+    return 'Strength difference: $difference';
+  }
+
+  @override
+  String get deletePlayerTitle => 'Delete player?';
+
+  @override
+  String deleteTierPlayerMessage(String name) {
+    return 'Remove “$name” from this tier?';
+  }
+
+  @override
+  String get delete => 'Delete';
 
   @override
   String get team => 'Team';

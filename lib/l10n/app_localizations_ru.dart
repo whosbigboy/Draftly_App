@@ -31,6 +31,12 @@ class AppLocalizationsRu extends AppLocalizations {
       'Выберите режим, добавьте игроков и получите случайные команды.';
 
   @override
+  String get constructor => 'Конструктор';
+
+  @override
+  String get modes => 'Режимы деления';
+
+  @override
   String get enterPlayers => 'Ввести игроков';
 
   @override
@@ -38,11 +44,370 @@ class AppLocalizationsRu extends AppLocalizations {
       'Введите имена вручную или загрузите список из .txt.';
 
   @override
-  String get tierList => 'Тир-лист';
+  String get tierListConstructorTitle => 'Тир-лист';
 
   @override
-  String get tierListDescription =>
-      'Балансируйте команды с учётом силы игроков.';
+  String get tierListDescription => 'Создавай и храни тир-листы игроков.';
+
+  @override
+  String get teamsFromTierList => 'Команды по тир-листу';
+
+  @override
+  String get teamsFromTierListDescription =>
+      'Разделите игроков на команды по сохранённому или загруженному тир-листу.';
+
+  @override
+  String get loadTierListFile => 'Загрузить из файла (.tiers)';
+
+  @override
+  String get tierListPickerEmpty =>
+      'Нет тир-листов. Создайте список в разделе «Тир-лист» или загрузите файл.';
+
+  @override
+  String get openTierListConstructor => 'Открыть конструктор тир-листов';
+
+  @override
+  String get splitSettingsTitle => 'Настройки деления';
+
+  @override
+  String get participatesInSplit => 'Участвует в делении';
+
+  @override
+  String get notParticipating => 'Не участвует';
+
+  @override
+  String get flipStrength => 'Перевернуть силу';
+
+  @override
+  String get unrankedParticipation => 'Без тира участвует';
+
+  @override
+  String get tierWeight => 'Вес';
+
+  @override
+  String get teamCountLabel => 'Количество команд';
+
+  @override
+  String get invalidTeamCount => 'Введите число команд не менее 2.';
+
+  @override
+  String get balancePlayerCountLabel => 'Выровнять количество игроков';
+
+  @override
+  String get splitByStrength => 'Разделить по силе';
+
+  @override
+  String get noActivePlayers =>
+      'Добавьте присутствующих игроков в участвующие тиры.';
+
+  @override
+  String notEnoughPlayersForTeams(int teams, int players) {
+    return 'Для $teams команд нужно не менее $players участвующих игроков.';
+  }
+
+  @override
+  String get invalidTierWeight =>
+      'Вес каждого участвующего тира должен быть неотрицательным числом.';
+
+  @override
+  String get tierSettingsLoadError =>
+      'Не удалось загрузить сохранённые настройки весов.';
+
+  @override
+  String get tierSettingsSaveError => 'Не удалось сохранить настройки деления.';
+
+  @override
+  String get saveToMyTierLists => 'Сохранить в мои тир-листы';
+
+  @override
+  String get tierListSaved => 'Тир-лист сохранён';
+
+  @override
+  String defaultImportedTierListTitle(String date) {
+    return 'Тир-лист $date';
+  }
+
+  @override
+  String get tierListLibraryTitle => 'Тир-листы';
+
+  @override
+  String get tierListLibraryEmptyTitle => 'Пока нет тир-листов';
+
+  @override
+  String get tierListLibraryEmptyHint =>
+      'Создайте тир-лист или загрузите файл .tiers.';
+
+  @override
+  String get createTierList => 'Создать тир-лист';
+
+  @override
+  String get importTierList => 'Импортировать .tiers';
+
+  @override
+  String get tierListName => 'Название тир-листа';
+
+  @override
+  String get tierListTemplate => 'Шаблон';
+
+  @override
+  String get fiveTierTemplate => '1–5 для деления на команды';
+
+  @override
+  String get emptyTierTemplate => 'Пустой';
+
+  @override
+  String tierListStats(int items, int tiers) {
+    return '$items игроков · $tiers тиров';
+  }
+
+  @override
+  String get tierListCreated => 'Тир-лист создан';
+
+  @override
+  String get tierListSaveError => 'Не удалось сохранить тир-лист';
+
+  @override
+  String get tierListImportError => 'Не удалось прочитать файл .tiers';
+
+  @override
+  String get tierListLimitReached =>
+      'Можно сохранить не более 30 тир-листов. Удалите один, чтобы добавить новый.';
+
+  @override
+  String get tierListImportedItemsSkipped =>
+      'Некоторые элементы не в текстовом формате пропущены при импорте.';
+
+  @override
+  String get openTierList => 'Открыть';
+
+  @override
+  String get duplicateTierList => 'Дублировать';
+
+  @override
+  String get exportTierList => 'Экспортировать';
+
+  @override
+  String get renameTierList => 'Переименовать тир-лист';
+
+  @override
+  String get deleteTierList => 'Удалить тир-лист';
+
+  @override
+  String get confirmDeleteTierListTitle => 'Удалить тир-лист?';
+
+  @override
+  String get confirmDeleteTierListMessage => 'Это действие нельзя отменить.';
+
+  @override
+  String get tierListDeleted => 'Тир-лист удалён';
+
+  @override
+  String get tierListDeleteUndone => 'Тир-лист восстановлен';
+
+  @override
+  String get tierListTitle => 'Название тир-листа';
+
+  @override
+  String get addTier => 'Добавить тир';
+
+  @override
+  String get tierName => 'Название тира';
+
+  @override
+  String get tierColor => 'Цвет тира';
+
+  @override
+  String get editTier => 'Изменить тир';
+
+  @override
+  String get insertTierAbove => 'Вставить тир выше';
+
+  @override
+  String get insertTierBelow => 'Вставить тир ниже';
+
+  @override
+  String get moveTierUp => 'Переместить выше';
+
+  @override
+  String get moveTierDown => 'Переместить ниже';
+
+  @override
+  String get clearTier => 'Очистить тир';
+
+  @override
+  String get deleteTier => 'Удалить тир';
+
+  @override
+  String get confirmDeleteTierTitle => 'Удалить тир?';
+
+  @override
+  String get confirmDeleteTierMessage =>
+      'Игроки переместятся в раздел «Без тира».';
+
+  @override
+  String get unranked => 'Без тира';
+
+  @override
+  String get addItems => 'Добавить в список';
+
+  @override
+  String get addItemsTitle => 'Добавить игроков';
+
+  @override
+  String get addItemsHint => 'Один игрок на строку (1–30 символов).';
+
+  @override
+  String get duplicateItemsAllowed => 'Повторяющиеся имена разрешены.';
+
+  @override
+  String get editItem => 'Изменить текст';
+
+  @override
+  String get moveItemToTier => 'Переместить в тир…';
+
+  @override
+  String get deleteItem => 'Удалить игрока';
+
+  @override
+  String get confirmDeleteItemTitle => 'Удалить игрока?';
+
+  @override
+  String tierListPlacedCount(int placed, int total) {
+    return 'Расставлено $placed из $total';
+  }
+
+  @override
+  String get gridColumns => 'Колонки в сетке';
+
+  @override
+  String get exportOptions => 'Экспорт тир-листа';
+
+  @override
+  String get shareFile => 'Поделиться…';
+
+  @override
+  String get saveFile => 'Сохранить в файл…';
+
+  @override
+  String get savedIndicator => 'Сохранено';
+
+  @override
+  String get savingIndicator => 'Сохранение…';
+
+  @override
+  String get tierLimitReached =>
+      'В одном тир-листе может быть не более 12 тиров.';
+
+  @override
+  String get itemLimitReached =>
+      'В одном тир-листе может быть не более 200 игроков.';
+
+  @override
+  String get invalidTierData => 'Проверьте название тира, текст или цвет.';
+
+  @override
+  String get tierListRenamed => 'Название тир-листа изменено';
+
+  @override
+  String get addPlayersToTiers => 'Добавьте игроков в соответствующие тиры.';
+
+  @override
+  String presentPlayers(int present, int total) {
+    return 'Присутствуют: $present из $total';
+  }
+
+  @override
+  String get renamePlayer => 'Переименовать игрока';
+
+  @override
+  String get playerName => 'Имя игрока';
+
+  @override
+  String get playerNameRequired => 'Введите имя игрока';
+
+  @override
+  String get playerNameTooLong => 'Не более 30 символов';
+
+  @override
+  String get playerNameDuplicate => 'Игрок с таким именем уже есть';
+
+  @override
+  String get playerNameChanged => 'Имя изменено';
+
+  @override
+  String get movePlayerToTeam => 'Переместить в команду…';
+
+  @override
+  String get chooseTeam => 'Выберите команду';
+
+  @override
+  String get manualRosterChanged => 'Состав изменён вручную';
+
+  @override
+  String get resetToOriginal => 'Сбросить к исходному';
+
+  @override
+  String get resetTeamsTitle => 'Сбросить составы?';
+
+  @override
+  String get resetTeamsMessage => 'Все ручные перемещения будут отменены.';
+
+  @override
+  String get emptyTeamMoveDenied =>
+      'В команде должен остаться хотя бы один игрок';
+
+  @override
+  String playerMovedToTeam(String player, String team) {
+    return '$player перемещён(а) в $team';
+  }
+
+  @override
+  String get teamsReset => 'Составы восстановлены';
+
+  @override
+  String get reshuffleManualChangesTitle => 'Перемешать команды заново?';
+
+  @override
+  String get reshuffleManualChangesMessage =>
+      'Ручные изменения составов будут потеряны.';
+
+  @override
+  String get draftScheduleResetTitle => 'Сбросить текущее расписание?';
+
+  @override
+  String get draftScheduleResetMessage =>
+      'Текущее расписание будет сброшено. После перемещения игроков его нужно будет составить заново.';
+
+  @override
+  String playerCountLabel(int count) {
+    return 'Игроков: $count';
+  }
+
+  @override
+  String teamStrengthLabel(int strength) {
+    return 'Сумма силы: $strength';
+  }
+
+  @override
+  String playerCountDifference(int difference) {
+    return 'Разница в количестве игроков: $difference';
+  }
+
+  @override
+  String strengthDifference(int difference) {
+    return 'Разница сил: $difference';
+  }
+
+  @override
+  String get deletePlayerTitle => 'Удалить игрока?';
+
+  @override
+  String deleteTierPlayerMessage(String name) {
+    return 'Удалить «$name» из этого тира?';
+  }
+
+  @override
+  String get delete => 'Удалить';
 
   @override
   String get team => 'Команда';

@@ -1,25 +1,28 @@
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/app_localizations.dart';
 import '../models/player.dart';
 import '../models/tier_list.dart';
 import '../services/text_players_parser.dart';
 import '../services/tiers_file_parser.dart';
+import '../state/tier_presence_provider.dart';
+import '../widgets/player_rename_dialog.dart';
 import '../widgets/tier_split_controls.dart';
 import 'result_screen.dart';
 import 'tier_editor_screen.dart';
 
-class TierModeScreen extends StatefulWidget {
+class TierModeScreen extends ConsumerStatefulWidget {
   const TierModeScreen({super.key});
 
   @override
-  State<TierModeScreen> createState() => _TierModeScreenState();
+  ConsumerState<TierModeScreen> createState() => _TierModeScreenState();
 }
 
-class _TierModeScreenState extends State<TierModeScreen> {
+class _TierModeScreenState extends ConsumerState<TierModeScreen> {
   final _tierControllers = List.generate(5, (_) => TextEditingController());
   final _weightControllers = List.generate(
     5,
@@ -30,9 +33,25 @@ class _TierModeScreenState extends State<TierModeScreen> {
   bool _balanceCount = true;
   bool _loading = true;
   Map<int, List<Player>>? _importedTiers;
-  final Set<String> _selectedPlayers = {};
   final _addControllers = List.generate(5, (_) => TextEditingController());
   final Set<int> _editingTiers = {};
+  int _nextPlayerId = 0;
+
+  String _createPlayerId() => 'tier-player-${_nextPlayerId++}';
+
+  int get _totalPlayerCount => _importedTiers == null
+      ? _tierControllers.fold<int>(
+          0,
+          (count, controller) => count + _parser.parse(controller.text).length,
+        )
+      : _importedTiers!.values.fold<int>(
+          0,
+          (count, players) => count + players.length,
+        );
+
+  int get _presentPlayerCount => _importedTiers == null
+      ? _totalPlayerCount
+      : ref.read(tierPresenceProvider).length;
 
   @override
   void initState() {
@@ -75,7 +94,10 @@ class _TierModeScreenState extends State<TierModeScreen> {
                 .map((player) => player.copyWith(tier: index + 1))
                 .toList()
           : _importedTiers![index + 1]!
-                .where((player) => _selectedPlayers.contains(player.name))
+                .where(
+                  (player) =>
+                      ref.read(tierPresenceProvider).contains(player.id),
+                )
                 .toList();
       final weight = int.tryParse(_weightControllers[index].text.trim());
       if (weight == null || weight < 0) {
@@ -86,15 +108,13 @@ class _TierModeScreenState extends State<TierModeScreen> {
     }
     final list = TierList(tiers: tiers, weights: weights);
     final teamCount = int.tryParse(_teamsController.text.trim());
-    if (list.rankedPlayers.isEmpty) {
+    if (_presentPlayerCount == 0) {
       _error('Добавьте игроков хотя бы в один тир.');
       return;
     }
     _saveWeights();
-    if (teamCount == null ||
-        teamCount < 2 ||
-        teamCount > list.rankedPlayers.length) {
-      _error('Число команд должно быть от 2 до ${list.rankedPlayers.length}.');
+    if (teamCount == null || teamCount < 2 || teamCount > _presentPlayerCount) {
+      _error('Число команд должно быть от 2 до $_presentPlayerCount.');
       return;
     }
     final names = <String>{};
@@ -141,28 +161,6 @@ class _TierModeScreenState extends State<TierModeScreen> {
     setState(() {});
   }
 
-  Future<void> _importTiers() async {
-    try {
-      final result = await FilePicker.pickFiles(
-        type: FileType.any,
-        withData: true,
-      );
-      final file = result?.files.single;
-      if (file == null || file.bytes == null) {
-        return;
-      }
-      if (!file.name.toLowerCase().endsWith('.tiers')) {
-        _error('Выберите файл с расширением .tiers.');
-        return;
-      }
-      await _loadTiersBytes(file.bytes!, file.path);
-    } on FormatException catch (error) {
-      _error(error.message);
-    } on Object {
-      _error('Не удалось прочитать .tiers. Проверьте формат архива.');
-    }
-  }
-
   Future<void> _loadTiersPath(String path, {required bool showError}) async {
     try {
       final bytes = await File(path).readAsBytes();
@@ -173,18 +171,21 @@ class _TierModeScreenState extends State<TierModeScreen> {
   }
 
   Future<void> _loadTiersBytes(List<int> bytes, String? path) async {
-    final tierList = const TiersFileParser().parse(bytes);
+    final tierList = const TiersFileParser().parseForTeams(bytes);
     _importedTiers = {
       for (var index = 1; index <= 5; index++)
-        index: List<Player>.of(tierList.tiers[index] ?? const <Player>[]),
+        index: [
+          for (final player in tierList.tiers[index] ?? const <Player>[])
+            player.copyWith(id: _createPlayerId()),
+        ],
     };
-    _selectedPlayers
-      ..clear()
-      ..addAll(
-        _importedTiers!.values
-            .expand((players) => players)
-            .map((player) => player.name),
-      );
+    ref
+        .read(tierPresenceProvider.notifier)
+        .setPresentPlayers(
+          _importedTiers!.values
+              .expand((players) => players)
+              .map((player) => player.id!),
+        );
     if (path != null) {
       final preferences = await SharedPreferences.getInstance();
       await preferences.setString('last_tiers_file_path', path);
@@ -199,28 +200,29 @@ class _TierModeScreenState extends State<TierModeScreen> {
     });
   }
 
-  Future<void> _deletePlayer(int tier, String name) async {
+  Future<void> _deletePlayer(int tier, Player player) async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Удалить игрока?'),
-        content: Text('Удалить «$name» из этого тира?'),
+        title: Text(l10n.deletePlayerTitle),
+        content: Text(l10n.deleteTierPlayerMessage(player.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Отмена'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Удалить'),
+            child: Text(l10n.delete),
           ),
         ],
       ),
     );
     if (confirmed != true || !mounted) return;
     setState(() {
-      _importedTiers![tier]!.removeWhere((player) => player.name == name);
-      _selectedPlayers.remove(name);
+      _importedTiers![tier]!.removeWhere((item) => item.id == player.id);
+      ref.read(tierPresenceProvider.notifier).remove(player.id!);
     });
   }
 
@@ -235,10 +237,48 @@ class _TierModeScreenState extends State<TierModeScreen> {
       return;
     }
     setState(() {
-      _importedTiers![tier]!.add(Player(name: name, tier: tier));
-      _selectedPlayers.add(name);
+      final player = Player(name: name, tier: tier, id: _createPlayerId());
+      _importedTiers![tier]!.add(player);
+      ref.read(tierPresenceProvider.notifier).add(player.id!);
       _addControllers[tier - 1].clear();
     });
+  }
+
+  Future<void> _renamePlayer(Player player) async {
+    final existingPlayers = _importedTiers!.values
+        .expand((players) => players)
+        .where((item) => item.id != player.id)
+        .toList();
+    final name = await PlayerRenameDialog.show(
+      context: context,
+      player: player,
+      existingNames: existingPlayers.map((item) => item.name),
+    );
+    if (name == null || !mounted || name == player.name) return;
+    setState(() => _replacePlayer(player.id!, player.copyWith(name: name)));
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.playerNameChanged),
+        action: SnackBarAction(
+          label: l10n.undo,
+          onPressed: () {
+            if (!mounted) return;
+            setState(() => _replacePlayer(player.id!, player));
+          },
+        ),
+      ),
+    );
+  }
+
+  void _replacePlayer(String id, Player replacement) {
+    for (final players in _importedTiers!.values) {
+      final index = players.indexWhere((player) => player.id == id);
+      if (index >= 0) {
+        players[index] = replacement;
+        return;
+      }
+    }
   }
 
   @override
@@ -248,37 +288,42 @@ class _TierModeScreenState extends State<TierModeScreen> {
     }
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Тир-лист'),
-        actions: [
-          IconButton(
-            onPressed: _importTiers,
-            tooltip: 'Загрузить .tiers',
-            icon: const Icon(Icons.upload_file),
-          ),
-        ],
+        title: Text(AppLocalizations.of(context).teamsFromTierList),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text('Добавьте игроков в соответствующие тиры.'),
-          const SizedBox(height: 12),
+          Text(AppLocalizations.of(context).addPlayersToTiers),
+          const SizedBox(height: 8),
+          Center(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.secondaryContainer,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
+                child: _PresentPlayersCounter(
+                  total: _totalPlayerCount,
+                  useSelection: _importedTiers != null,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
           TierEditor(
             controllers: _tierControllers,
-            importedTiers: _importedTiers?.map(
-              (tier, players) =>
-                  MapEntry(tier, players.map((player) => player.name).toList()),
-            ),
-            selectedPlayers: _selectedPlayers,
+            importedTiers: _importedTiers,
             editingTiers: _editingTiers,
             addControllers: _addControllers,
             onEditTier: _editTier,
             onDeletePlayer: _deletePlayer,
+            onRenamePlayer: _renamePlayer,
             onAddPlayer: _addPlayer,
-            onSelectionChanged: (name) => setState(() {
-              if (!_selectedPlayers.remove(name)) {
-                _selectedPlayers.add(name);
-              }
-            }),
+            onManualPlayersChanged: () => setState(() {}),
           ),
           TierSplitControls(
             weightControllers: _weightControllers,
@@ -291,6 +336,27 @@ class _TierModeScreenState extends State<TierModeScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _PresentPlayersCounter extends ConsumerWidget {
+  const _PresentPlayersCounter({
+    required this.total,
+    required this.useSelection,
+  });
+
+  final int total;
+  final bool useSelection;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final present = useSelection
+        ? ref.watch(tierPresenceProvider.select((players) => players.length))
+        : total;
+    return Text(
+      AppLocalizations.of(context).presentPlayers(present, total),
+      style: Theme.of(context).textTheme.titleSmall,
     );
   }
 }

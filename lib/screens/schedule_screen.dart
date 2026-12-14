@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/match.dart';
@@ -16,12 +17,14 @@ import '../services/player_statistics_calculator.dart';
 import '../services/saved_schedule_repository.dart';
 import '../services/schedule_generator.dart';
 import '../services/standings_calculator.dart';
+import '../services/team_presentation.dart';
 import '../state/match_scores_provider.dart';
 import '../state/saved_schedules_provider.dart';
 import '../widgets/goal_editor_sheet.dart';
 import '../widgets/player_statistics_tables.dart';
 import '../widgets/save_schedule_dialog.dart';
 import '../widgets/schedule_match_card.dart';
+import '../widgets/team_rename_dialog.dart';
 import '../widgets/team_roster_card.dart';
 import '../widgets/team_standings_table.dart';
 
@@ -31,11 +34,15 @@ class ScheduleScreen extends ConsumerStatefulWidget {
     required this.teams,
     required this.initialSettings,
     this.savedSchedule,
+    this.onScheduleSubmitted,
+    this.onUnsavedScheduleDiscarded,
   });
 
   final List<Team> teams;
   final ScheduleSettings initialSettings;
   final SavedSchedule? savedSchedule;
+  final VoidCallback? onScheduleSubmitted;
+  final VoidCallback? onUnsavedScheduleDiscarded;
 
   @override
   ConsumerState<ScheduleScreen> createState() => _ScheduleScreenState();
@@ -227,6 +234,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
         _savedScheduleName = saved.name;
         _createdAt = saved.createdAt;
       });
+      widget.onScheduleSubmitted?.call();
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(l10n.scheduleSaved)));
@@ -318,7 +326,10 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
         ),
       );
       if (!mounted || action == null || action == _ExitAction.cancel) return;
-      if (action == _ExitAction.discard || await _submitSchedule()) {
+      if (action == _ExitAction.discard) {
+        widget.onUnsavedScheduleDiscarded?.call();
+        _popScreen();
+      } else if (await _submitSchedule()) {
         _popScreen();
       }
     } finally {
@@ -436,6 +447,37 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
 
   String _teamName(Team team) =>
       team.name ?? AppLocalizations.of(context).teamNumber(team.number);
+
+  Future<void> _renameTeam(Team team) async {
+    final preferences = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    final languageCode = Localizations.localeOf(context).languageCode;
+    final defaultName = defaultTeamName(
+      number: team.number,
+      color: team.color,
+      nameByColor: preferences.getBool('name_teams_by_color') ?? false,
+      languageCode: languageCode,
+    );
+    final name = await TeamRenameDialog.show(
+      context: context,
+      team: team,
+      defaultName: defaultName,
+      existingNames: _teams
+          .where((item) => item.number != team.number)
+          .map((item) => item.name ?? ''),
+    );
+    if (name == null || !mounted) return;
+    setState(() {
+      _teams = [
+        for (final item in _teams)
+          if (item.number == team.number)
+            item.copyWith(name: name, isCustomName: name != defaultName)
+          else
+            item,
+      ];
+    });
+    _queueAutoSave();
+  }
 
   void _copy() {
     Clipboard.setData(ClipboardData(text: _matchText()));
@@ -584,6 +626,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
           teamForId: _team,
           hasResults: hasResults,
           languageCode: languageCode,
+          onTeamNamePressed: (team) => unawaited(_renameTeam(team)),
         ),
         const SizedBox(height: 12),
         PlayerStatisticsTables(
@@ -609,6 +652,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen>
             showTiers: showTiers,
             playersCountLabel: l10n.playersCount(team.playerCount),
             tierLabel: l10n.playerTier,
+            onRename: () => unawaited(_renameTeam(team)),
           ),
       ],
     );

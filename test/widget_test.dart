@@ -13,5 +13,6 @@ void main() {
     expect(find.text('Draftly'), findsOneWidget);
     expect(find.text('Ввести игроков'), findsOneWidget);
     expect(find.text('Тир-лист'), findsOneWidget);
+    expect(find.text('Команды по тир-листу'), findsOneWidget);
   });
 }

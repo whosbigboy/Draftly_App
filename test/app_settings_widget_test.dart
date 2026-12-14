@@ -148,7 +148,7 @@ void main() {
     });
   }
 
-  test('pubspec and README identify version 6.1 consistently', () {
+  test('pubspec and README identify version 8.1 consistently', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
     final readme = File('README.md').readAsStringSync();
     final version = RegExp(
@@ -157,12 +157,12 @@ void main() {
     ).firstMatch(pubspec);
 
     expect(version, isNotNull);
-    expect(version!.group(1), '6.1');
-    expect(version.group(2), '11');
-    expect(readme, contains('Текущая версия: 6.1'));
+    expect(version!.group(1), '8.1');
+    expect(version.group(2), '15');
+    expect(readme, contains('Текущая версия: 8.1'));
     expect(
-      readme.indexOf('| 6.1 | малая |'),
-      lessThan(readme.indexOf('| 6.0 |')),
+      readme.indexOf('| 8.1 | малая |'),
+      lessThan(readme.indexOf('| 8.0 | большая |')),
     );
   });
 }
